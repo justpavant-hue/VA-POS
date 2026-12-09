@@ -801,6 +801,7 @@
               <option value="upi_pay">UPI Paid</option>
               <option value="cash_in">Cash In</option>
               <option value="cash_out">Cash Out / Expenses</option>
+              <option value="stock_adj">Stock Adjustments</option>
               <option value="shift_close">Register Shift Tallies</option>
                           </select>
 
@@ -1217,19 +1218,25 @@
         });
 
         document.getElementById('sale-product-grid').innerHTML = filtered.map(p => `
-          <button type="button" data-add-cart="${p.id}" class="prod-card">
-            <div>
-              <div class="flex items-center justify-between gap-1" style="margin-bottom:4px;">
-                <span class="badge b-indigo">${escapeHtml(p.category)}</span>
-                <span class="text-xxs font-bold ${p.stock <= 10 ? 'text-rose' : 'text-muted'}">Stock: ${p.stock}</span>
+          <div class="prod-card" style="position:relative;">
+            <button type="button" data-add-cart="${p.id}" class="text-left w-full" style="border:none;background:transparent;padding:0;display:flex;flex-direction:column;justify-content:space-between;gap:8px;flex:1;">
+              <div>
+                <div class="flex items-center justify-between gap-1" style="margin-bottom:4px;">
+                  <span class="badge b-indigo">${escapeHtml(p.category)}</span>
+                  <span class="text-xxs font-bold ${p.stock <= 10 ? 'text-rose' : 'text-muted'}">Stock: ${p.stock}</span>
+                </div>
+                <div class="text-xs font-bold">${escapeHtml(p.name)}</div>
               </div>
-              <div class="text-xs font-bold">${escapeHtml(p.name)}</div>
+              <div class="flex items-center justify-between" style="padding-top:4px;">
+                <span class="text-sm font-extrabold text-emerald">${formatINR(p.price)}</span>
+                <span class="avatar" style="width:26px;height:26px;border-radius:8px;background:#4f46e5;">+</span>
+              </div>
+            </button>
+            <div class="flex gap-1" style="border-top:1px solid #f1f5f9;padding-top:6px;">
+              <button type="button" data-adjust-stock="${p.id}" class="btn btn-soft-teal flex-1" style="padding:3px 6px;font-size:10px;">± Stock</button>
+              <button type="button" data-edit-product="${p.id}" class="btn btn-soft-indigo flex-1" style="padding:3px 6px;font-size:10px;">Edit</button>
             </div>
-            <div class="flex items-center justify-between" style="padding-top:4px;">
-              <span class="text-sm font-extrabold text-emerald">${formatINR(p.price)}</span>
-              <span class="avatar" style="width:26px;height:26px;border-radius:8px;background:#4f46e5;">+</span>
-            </div>
-          </button>
+          </div>
         `).join('');
 
         document.getElementById('sale-next-bill-no').textContent = `Bill #VA-2026-${String(state.billCounter).padStart(3, '0')}`;
@@ -1379,12 +1386,20 @@
 
         document.getElementById('inv-total-items').textContent = `${state.products.length} items`;
         document.getElementById('purchase-stock-list').innerHTML = state.products.map(p => `
-          <div class="sub-box flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="text-xs font-bold truncate">${escapeHtml(p.name)}</div>
-              <div class="text-xxs text-muted">Cost: ${formatINR(p.cost)} • Sell: ${formatINR(p.price)}</div>
+          <div class="sub-box space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">${escapeHtml(p.name)}</div>
+                <div class="text-xxs text-muted">${escapeHtml(p.category)} • Cost: ${formatINR(p.cost)} • Sell: ${formatINR(p.price)}</div>
+              </div>
+              <span class="badge ${p.stock <= 10 ? 'b-rose' : 'b-emerald'} shrink-0">${p.stock} in stock</span>
             </div>
-            <span class="badge ${p.stock <= 10 ? 'b-rose' : 'b-emerald'}">${p.stock} in stock</span>
+            <div class="flex items-center justify-end gap-1-5">
+              <button type="button" data-quick-stock-dec="${p.id}" class="btn btn-outline" style="padding:3px 9px;">-1</button>
+              <button type="button" data-quick-stock-inc="${p.id}" class="btn btn-outline" style="padding:3px 9px;">+1</button>
+              <button type="button" data-adjust-stock="${p.id}" class="btn btn-soft-teal" style="padding:3px 9px;">Adjust Stock</button>
+              <button type="button" data-edit-product="${p.id}" class="btn btn-soft-indigo" style="padding:3px 9px;">Edit Item</button>
+            </div>
           </div>
         `).join('');
       }
@@ -1573,6 +1588,7 @@
           upi_pay: { label: 'UPI PAY', cls: 'b-rose', amtCls: 'text-rose' },
           cash_in: { label: 'CASH IN', cls: 'b-indigo', amtCls: 'text-indigo' },
           cash_out: { label: 'CASH OUT', cls: 'b-rose', amtCls: 'text-rose' },
+          stock_adj: { label: 'STOCK ADJ', cls: 'b-teal', amtCls: 'text-teal' },
           shift_close: { label: 'SHIFT TALLY', cls: 'b-slate', amtCls: '' },
           auth: { label: 'PIN LOGIN', cls: 'b-violet', amtCls: 'text-muted' }
         };
@@ -1822,7 +1838,119 @@
         };
       }
 
-      // ==================== EVENT LISTENERS ====================
+      function openEditProductModal(productId) {
+        const p = state.products.find(x => x.id === productId);
+        if (!p) return;
+        openModal(`Edit Item — ${p.name}`, `
+          <div class="space-y-3">
+            <div>
+              <label class="label">Product Name</label>
+              <input id="m-ep-name" type="text" value="${escapeHtml(p.name)}" class="input" />
+            </div>
+            <div class="grid grid-2 gap-2-5">
+              <div>
+                <label class="label">Category</label>
+                <input id="m-ep-cat" type="text" value="${escapeHtml(p.category)}" class="input" />
+              </div>
+              <div>
+                <label class="label">Current Stock</label>
+                <input id="m-ep-stock" type="number" min="0" value="${p.stock}" class="input" />
+              </div>
+            </div>
+            <div class="grid grid-2 gap-2-5">
+              <div>
+                <label class="label">Sale Price (₹)</label>
+                <input id="m-ep-price" type="number" min="1" value="${p.price}" class="input" />
+              </div>
+              <div>
+                <label class="label">Purchase Cost (₹)</label>
+                <input id="m-ep-cost" type="number" min="0" value="${p.cost}" class="input" />
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-bold">
+              <input id="m-ep-quick" type="checkbox" ${p.quick ? 'checked' : ''} /> Show on Dashboard Quick Sale Presets
+            </label>
+            <div class="flex gap-2">
+              <button type="button" id="m-ep-del" class="btn btn-soft-rose btn-lg">Delete</button>
+              <button type="button" id="m-ep-save" class="btn btn-primary btn-lg flex-1">Save Changes</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('m-ep-save').onclick = () => {
+          const name = document.getElementById('m-ep-name').value.trim();
+          const category = document.getElementById('m-ep-cat').value.trim() || 'General';
+          const stock = Math.max(0, Number(document.getElementById('m-ep-stock').value) || 0);
+          const price = Number(document.getElementById('m-ep-price').value) || 0;
+          const cost = Math.max(0, Number(document.getElementById('m-ep-cost').value) || 0);
+          const quick = document.getElementById('m-ep-quick').checked;
+          if (!name || price <= 0) return showToast('Enter valid name and sale price', 'error');
+          p.name = name; p.category = category; p.stock = stock; p.price = price; p.cost = cost; p.quick = quick;
+          saveState();
+          closeModal();
+          renderAll();
+          showToast(`${name} updated`, 'success');
+        };
+        document.getElementById('m-ep-del').onclick = () => {
+          state.products = state.products.filter(x => x.id !== p.id);
+          cart = cart.filter(c => c.id !== p.id);
+          saveState();
+          closeModal();
+          renderAll();
+          showToast(`${p.name} removed from catalog`, 'info');
+        };
+      }
+
+      function openAdjustStockModal(productId) {
+        const p = state.products.find(x => x.id === productId);
+        if (!p) return;
+        openModal(`Adjust Stock — ${p.name}`, `
+          <div class="space-y-3">
+            <div class="sub-box flex items-center justify-between">
+              <span class="text-xs font-bold text-muted">Current Stock</span>
+              <span class="text-base font-extrabold text-indigo">${p.stock} units</span>
+            </div>
+            <div>
+              <label class="label">Adjustment Type</label>
+              <select id="m-adj-type" class="select">
+                <option value="add">Add Stock (+)</option>
+                <option value="sub">Reduce Stock (-)</option>
+                <option value="set">Set Exact Stock (=)</option>
+              </select>
+            </div>
+            <div>
+              <label class="label">Quantity</label>
+              <input id="m-adj-qty" type="number" min="0" value="1" class="input" />
+            </div>
+            <div>
+              <label class="label">Reason / Note (Optional)</label>
+              <input id="m-adj-note" type="text" placeholder="e.g. Physical count, Damaged, Returned" class="input" />
+            </div>
+            <button type="button" id="m-adj-save" class="btn btn-teal btn-lg w-full">Update Stock</button>
+          </div>
+        `);
+        document.getElementById('m-adj-save').onclick = () => {
+          const mode = document.getElementById('m-adj-type').value;
+          const qty = Math.max(0, Number(document.getElementById('m-adj-qty').value) || 0);
+          const note = document.getElementById('m-adj-note').value.trim();
+          const prev = p.stock;
+          if (mode === 'add') p.stock += qty;
+          else if (mode === 'sub') p.stock = Math.max(0, p.stock - qty);
+          else p.stock = qty;
+          addHistory({
+            type: 'stock_adj',
+            title: `Stock Adjusted: ${p.name}`,
+            party: `${prev} → ${p.stock} units`,
+            amount: 0,
+            notes: note || mode.toUpperCase()
+          });
+          saveState();
+          closeModal();
+          renderAll();
+          showToast(`${p.name} stock: ${prev} → ${p.stock}`, 'success');
+        };
+      }
+
+      // ==================== EVENT LISTENERS ==================== 
       document.addEventListener('click', (e) => {
         const loginChip = e.target.closest('[data-login-uid]');
         if (loginChip) {
@@ -1873,6 +2001,22 @@
         if (rcpBtn) {
           const rec = state.history.find(h => h.id === rcpBtn.dataset.viewReceipt);
           if (rec) openReceiptModal(rec);
+          return;
+        }
+        const editProdBtn = e.target.closest('[data-edit-product]');
+        if (editProdBtn) { openEditProductModal(editProdBtn.dataset.editProduct); return; }
+        const adjStockBtn = e.target.closest('[data-adjust-stock]');
+        if (adjStockBtn) { openAdjustStockModal(adjStockBtn.dataset.adjustStock); return; }
+        const qIncBtn = e.target.closest('[data-quick-stock-inc]');
+        if (qIncBtn) {
+          const p = state.products.find(x => x.id === qIncBtn.dataset.quickStockInc);
+          if (p) { p.stock++; saveState(); renderAll(); showToast(`${p.name} stock: ${p.stock}`, 'info'); }
+          return;
+        }
+        const qDecBtn = e.target.closest('[data-quick-stock-dec]');
+        if (qDecBtn) {
+          const p = state.products.find(x => x.id === qDecBtn.dataset.quickStockDec);
+          if (p) { p.stock = Math.max(0, p.stock - 1); saveState(); renderAll(); showToast(`${p.name} stock: ${p.stock}`, 'info'); }
           return;
         }
         const delHistBtn = e.target.closest('[data-del-hist]');
