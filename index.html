@@ -398,109 +398,8 @@
   <!-- Toast Container -->
   <div id="toast-container" class="toast-wrap"></div>
 
-  <!-- PIN Recovery Email Banner (Forgot PIN) -->
-  <div id="mail-banner" class="otp-banner hidden">
-    <div class="avatar" style="background:rgba(16,185,129,0.25);color:#6ee7b7;">MAIL</div>
-    <div class="flex-1 min-w-0">
-      <div id="mail-banner-to" class="text-xxs" style="color:#a7f3d0;"></div>
-      <div id="mail-banner-text" class="text-sm font-bold truncate"></div>
-    </div>
-    <button id="mail-autofill-btn" type="button" class="btn btn-emerald" style="padding:6px 12px;">Use PIN</button>
-  </div>
-
-  <!-- LOGIN SCREEN -->
-  <div id="login-screen" class="login-bg">
-    <div class="login-card">
-      <div class="flex items-center gap-3" style="margin-bottom:22px;">
-        <div class="avatar" style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#4f46e5,#c026d3);">
-          <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        </div>
-        <div>
-          <h1 class="text-xl font-extrabold" style="margin:0;">Vijaya Agencies POS</h1>
-          <p class="text-xs text-muted" style="margin:2px 0 0;">విజయ ఏజెన్సీస్ • Nagarampalem, Guntur</p>
-        </div>
-      </div>
-
-      <!-- First-Time Admin Setup (when no users exist) -->
-      <div id="login-setup" class="hidden space-y-3">
-        <div class="sub-box" style="background:#eef2ff;border-color:#c7d2fe;">
-          <div class="text-xs font-extrabold text-indigo">Create Your Admin Account</div>
-          <div class="text-xxs text-muted">Set up your real Admin name, email, mobile & 4-digit PIN to start.</div>
-        </div>
-        <div>
-          <label for="setup-name" class="label">Admin Name</label>
-          <input id="setup-name" type="text" placeholder="Enter your name" class="input" />
-        </div>
-        <div>
-          <label for="setup-email" class="label">Email Address (for Forgot PIN)</label>
-          <input id="setup-email" type="email" placeholder="you@example.com" class="input" />
-        </div>
-        <div class="grid grid-2 gap-2-5">
-          <div>
-            <label for="setup-mobile" class="label">10-Digit Mobile</label>
-            <input id="setup-mobile" type="tel" maxlength="10" value="9396339996" class="input" />
-          </div>
-          <div>
-            <label for="setup-pin" class="label">4-Digit PIN</label>
-            <input id="setup-pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="input" />
-          </div>
-        </div>
-        <button id="setup-save-btn" type="button" class="btn btn-primary btn-lg w-full">Create Admin & Open POS</button>
-      </div>
-
-      <!-- Step 1: Select User or Enter Mobile/Email -->
-      <div id="login-step-1" class="space-y-4">
-        <div>
-          <span class="label uppercase tracking-wide">Quick Select Staff / Admin</span>
-          <div id="login-user-chips" class="grid grid-cols-1 sm-grid-2 gap-2"></div>
-        </div>
-
-        <div class="flex items-center gap-2 text-xxs font-bold text-muted" style="margin:8px 0;">
-          <div style="flex:1;height:1px;background:#e2e8f0;"></div>
-          <span>OR ENTER MOBILE / EMAIL</span>
-          <div style="flex:1;height:1px;background:#e2e8f0;"></div>
-        </div>
-
-        <div>
-          <label for="login-identifier" class="label">Registered Mobile or Email</label>
-          <input id="login-identifier" type="text" placeholder="9396339996 or email@example.com" class="input" />
-        </div>
-
-        <button id="continue-pin-btn" type="button" class="btn btn-primary btn-lg w-full">
-          Continue to PIN Login
-        </button>
-      </div>
-
-      <!-- Step 2: Enter 4-Digit PIN + Forgot PIN -->
-      <div id="login-step-2" class="hidden space-y-4">
-        <div class="sub-box flex items-center justify-between" style="background:#eef2ff;border-color:#c7d2fe;">
-          <div class="min-w-0">
-            <div id="pin-user-label" class="text-sm font-bold truncate" style="color:#1e1b4b;"></div>
-            <div id="pin-contact-label" class="text-xxs font-semibold text-indigo truncate"></div>
-          </div>
-          <button id="change-user-btn" type="button" class="btn btn-soft-indigo shrink-0" style="padding:5px 10px;">Change</button>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between">
-            <label for="login-pin-input" class="label">Enter 4-Digit Login PIN</label>
-            <button id="forgot-pin-btn" type="button" class="btn btn-soft-teal" style="padding:2px 8px;font-size:11px;margin-bottom:4px;">Forgot PIN? Email Me</button>
-          </div>
-          <input id="login-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="• • • •" class="input text-center text-2xl font-extrabold" style="letter-spacing:0.5em;" />
-        </div>
-
-        <div class="flex gap-2">
-          <button id="back-login-btn" type="button" class="btn btn-outline btn-lg">Back</button>
-          <button id="verify-pin-btn" type="button" class="btn btn-emerald btn-lg flex-1">Unlock & Open POS</button>
-        </div>
-      </div>
-
-      <p class="text-center text-xxs text-muted" style="margin-top:20px;">100% Offline-Ready • Zero External Dependencies • Saved Locally</p>
-    </div>
-  </div>
-
   <!-- MAIN APP SHELL -->
-  <div id="app-shell" class="hidden app-pb lg-pb-0">
+  <div id="app-shell" class="app-pb lg-pb-0">
     <header class="header no-print">
       <div class="container header-inner">
         <div class="flex items-center gap-2-5 min-w-0">
@@ -522,17 +421,9 @@
           <button type="button" data-tab="register" class="nav-tab">Cash Register</button>
           <button type="button" data-tab="upi" class="nav-tab">Multi-UPI</button>
           <button type="button" data-tab="history" class="nav-tab">History</button>
-          <button type="button" data-tab="users" id="nav-users-desktop" class="nav-tab">Users</button>
         </nav>
 
-        <button id="switch-user-btn" type="button" class="btn btn-outline" style="padding:5px 10px;">
-          <span id="active-user-avatar" class="avatar" style="width:26px;height:26px;font-size:11px;background:#4f46e5;"></span>
-          <span class="hidden sm-block text-left">
-            <span id="active-user-name" class="text-xs font-bold" style="display:block;line-height:1.1;"></span>
-            <span id="active-user-role" class="text-xxs font-bold uppercase"></span>
-          </span>
-          <span class="text-xxs text-muted">Logout</span>
-        </button>
+<span class="badge b-emerald">Direct POS</span>
       </div>
     </header>
 
@@ -900,7 +791,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm-grid-3 gap-2-5">
+          <div class="grid grid-cols-1 sm-grid-2 gap-2-5">
             <input id="hist-search" type="text" placeholder="Search bill no., party, item, UTR..." class="input" />
             <select id="hist-type-filter" class="select">
               <option value="all">All Activity Types</option>
@@ -911,28 +802,12 @@
               <option value="cash_in">Cash In</option>
               <option value="cash_out">Cash Out / Expenses</option>
               <option value="shift_close">Register Shift Tallies</option>
-              <option value="auth">PIN Login & Mail Audit</option>
-            </select>
-            <select id="hist-user-filter" class="select">
-              <option value="all">All Users</option>
-            </select>
+                          </select>
+
           </div>
         </div>
 
         <div id="history-list" class="space-y-2-5"></div>
-      </section>
-
-      <!-- ==================== TAB 7: USERS ==================== -->
-      <section id="tab-users" class="tab-panel hidden space-y-4">
-        <div class="card card-lg flex flex-col sm-flex-row sm-items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base font-extrabold" style="margin:0;">Multi-User & PIN Access Control</h2>
-            <p class="text-xs text-muted" style="margin:2px 0 0;">Manage Admin and Cashier accounts, Emails & Login PINs</p>
-          </div>
-          <button id="users-add-btn" type="button" class="btn btn-primary">+ Add User</button>
-        </div>
-
-        <div id="users-grid" class="grid grid-cols-1 sm-grid-2 lg-grid-3 gap-4"></div>
       </section>
 
     </main>
@@ -945,7 +820,6 @@
       <button type="button" data-tab="register" class="mob-tab">Cash</button>
       <button type="button" data-tab="upi" class="mob-tab">UPI</button>
       <button type="button" data-tab="history" class="mob-tab">History</button>
-      <button type="button" data-tab="users" id="nav-users-mobile" class="mob-tab">Users</button>
     </nav>
   </div>
 
@@ -964,7 +838,8 @@
     (() => {
       'use strict';
 
-      const STORAGE_KEY = 'vijaya_agencies_pos_v1';
+      const STORAGE_KEY = 'vijaya_agencies_pos_fresh_v2';
+      try { localStorage.removeItem('vijaya_agencies_pos_v1'); } catch (e) {}
 
       const DEFAULT_STATE = {
         users: [],
@@ -1112,7 +987,7 @@
       }
 
       function getActiveUser() {
-        return state.users.find(u => u.id === state.activeUserId) || null;
+        return { id: 'pos', name: 'Counter POS', role: 'admin' };
       }
 
       function addHistory(entry) {
@@ -1126,111 +1001,6 @@
           ...entry
         });
         saveState();
-      }
-
-      // ==================== LOGIN & PIN + EMAIL RECOVERY ====================
-      function renderLoginUsers() {
-        const hasUsers = state.users.some(u => u.active);
-        document.getElementById('login-setup').classList.toggle('hidden', hasUsers);
-        document.getElementById('login-step-1').classList.toggle('hidden', !hasUsers);
-        const box = document.getElementById('login-user-chips');
-        box.innerHTML = state.users.filter(u => u.active).map(u => `
-          <button type="button" data-login-uid="${u.id}" class="sub-box flex items-center gap-2-5 text-left" style="background:#fff;cursor:pointer;">
-            <div class="avatar" style="background:${u.role === 'admin' ? '#4f46e5' : '#0d9488'};">
-              ${escapeHtml(u.name.charAt(0).toUpperCase())}
-            </div>
-            <div class="min-w-0">
-              <div class="text-xs font-bold truncate">${escapeHtml(u.name)}</div>
-              <div class="text-xxs font-bold uppercase ${u.role === 'admin' ? 'text-indigo' : 'text-teal'}">${u.role} • ${u.mobile}</div>
-            </div>
-          </button>
-        `).join('');
-      }
-
-      function startPinFlow(identifier) {
-        const raw = String(identifier || '').trim().toLowerCase();
-        const cleanDigits = raw.replace(/\D/g, '').slice(-10);
-        const user = state.users.find(u => u.active && (
-          (cleanDigits.length === 10 && u.mobile === cleanDigits) ||
-          (u.email && u.email.toLowerCase() === raw)
-        ));
-        if (!user) {
-          showToast('No active user found for this mobile or email', 'error');
-          return;
-        }
-        pendingLoginUser = user;
-        document.getElementById('pin-user-label').textContent = `${user.name} (${user.role.toUpperCase()})`;
-        document.getElementById('pin-contact-label').textContent = `${user.email || 'No email'} • +91 ${user.mobile}`;
-        document.getElementById('login-step-1').classList.add('hidden');
-        document.getElementById('login-step-2').classList.remove('hidden');
-        document.getElementById('login-pin-input').value = '';
-        document.getElementById('login-pin-input').focus();
-      }
-
-      function verifyPin() {
-        const entered = document.getElementById('login-pin-input').value.trim();
-        if (!pendingLoginUser || entered !== String(pendingLoginUser.pin)) {
-          showToast('Incorrect 4-digit PIN. Try again or use Forgot PIN.', 'error');
-          return;
-        }
-        state.activeUserId = pendingLoginUser.id;
-        document.getElementById('mail-banner').classList.add('hidden');
-        addHistory({
-          type: 'auth',
-          title: 'PIN Login Verified',
-          party: pendingLoginUser.name,
-          amount: 0,
-          notes: `Role: ${pendingLoginUser.role.toUpperCase()} (${pendingLoginUser.email})`
-        });
-        saveState();
-        enterApp();
-      }
-
-      function sendPinToEmail() {
-        if (!pendingLoginUser) return;
-        const email = pendingLoginUser.email;
-        if (!email) {
-          showToast('No email registered for this user. Ask Admin to add an email.', 'error');
-          return;
-        }
-        const banner = document.getElementById('mail-banner');
-        document.getElementById('mail-banner-to').textContent = `Mail sent to ${email}`;
-        document.getElementById('mail-banner-text').textContent = `Vijaya POS PIN for ${pendingLoginUser.name}: ${pendingLoginUser.pin}`;
-        banner.classList.remove('hidden');
-
-        addHistory({
-          type: 'auth',
-          title: 'PIN Sent to Email',
-          party: pendingLoginUser.name,
-          amount: 0,
-          notes: `Dispatched to ${email}`
-        });
-        showToast(`PIN email sent to ${email}`, 'success');
-      }
-
-      function enterApp() {
-        const user = getActiveUser();
-        if (!user) {
-          document.getElementById('login-screen').classList.remove('hidden');
-          document.getElementById('app-shell').classList.add('hidden');
-          renderLoginUsers();
-          return;
-        }
-        document.getElementById('login-screen').classList.add('hidden');
-        document.getElementById('app-shell').classList.remove('hidden');
-
-        document.getElementById('active-user-avatar').textContent = user.name.charAt(0).toUpperCase();
-        document.getElementById('active-user-name').textContent = user.name;
-        const roleEl = document.getElementById('active-user-role');
-        roleEl.textContent = user.role;
-        roleEl.className = `text-xxs font-bold uppercase ${user.role === 'admin' ? 'text-indigo' : 'text-teal'}`;
-
-        const isAdmin = user.role === 'admin';
-        document.getElementById('nav-users-desktop').classList.toggle('hidden', !isAdmin);
-        document.getElementById('nav-users-mobile').classList.toggle('hidden', !isAdmin);
-
-        switchTab('dashboard');
-        renderAll();
       }
 
       // ==================== TAB NAVIGATION ====================
@@ -1309,7 +1079,6 @@
         renderRegister();
         renderUpiSection();
         renderHistory();
-        renderUsers();
       }
 
       // ==================== DASHBOARD + OFFLINE CANVAS CHART ====================
@@ -1811,18 +1580,11 @@
       }
 
       function renderHistory() {
-        const uFilter = document.getElementById('hist-user-filter');
-        const curU = uFilter.value;
-        uFilter.innerHTML = `<option value="all">All Users</option>` + state.users.map(u => `<option value="${u.id}">${escapeHtml(u.name)}</option>`).join('');
-        uFilter.value = curU || 'all';
-
         const q = document.getElementById('hist-search').value.trim().toLowerCase();
         const t = document.getElementById('hist-type-filter').value;
-        const u = uFilter.value;
 
         const filtered = state.history.filter(h => {
           if (t !== 'all' && h.type !== t) return false;
-          if (u !== 'all' && h.userId !== u) return false;
           if (q && !`${h.title} ${h.party} ${h.billNo} ${h.utr} ${h.notes} ${h.userName}`.toLowerCase().includes(q)) return false;
           return true;
         });
@@ -1853,31 +1615,6 @@
             </div>
           `;
         }).join('');
-      }
-
-      function renderUsers() {
-        document.getElementById('users-grid').innerHTML = state.users.map(u => `
-          <div class="card space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="avatar" style="width:40px;height:40px;background:${u.role === 'admin' ? '#4f46e5' : '#0d9488'};">${escapeHtml(u.name.charAt(0).toUpperCase())}</div>
-                <div class="min-w-0">
-                  <div class="text-sm font-extrabold truncate">${escapeHtml(u.name)}</div>
-                  <div class="text-xs text-muted truncate">+91 ${escapeHtml(u.mobile)}</div>
-                  <div class="text-xxs text-indigo font-semibold truncate">${escapeHtml(u.email || 'No email')}</div>
-                </div>
-              </div>
-              <span class="badge ${u.role === 'admin' ? 'b-indigo' : 'b-teal'} uppercase shrink-0">${u.role}</span>
-            </div>
-            <div class="flex items-center justify-between gap-2" style="border-top:1px solid #f1f5f9;padding-top:10px;">
-              <span class="text-xs font-bold ${u.active ? 'text-emerald' : 'text-rose'}">${u.active ? 'Active PIN' : 'Disabled'}</span>
-              <div class="flex items-center gap-1-5">
-                <button type="button" data-edit-pin="${u.id}" class="btn btn-soft-indigo" style="padding:4px 10px;">Change PIN</button>
-                ${u.id !== state.activeUserId ? `<button type="button" data-toggle-user="${u.id}" class="btn btn-outline" style="padding:4px 10px;">${u.active ? 'Disable' : 'Enable'}</button>` : '<span class="text-xxs font-bold text-indigo">You</span>'}
-              </div>
-            </div>
-          </div>
-        `).join('');
       }
 
       // ==================== MODALS ====================
@@ -2146,97 +1883,7 @@
           showToast('History entry deleted', 'info');
           return;
         }
-        const editPinBtn = e.target.closest('[data-edit-pin]');
-        if (editPinBtn) {
-          const u = state.users.find(x => x.id === editPinBtn.dataset.editPin);
-          if (u) {
-            openModal(`Update PIN & Email — ${u.name}`, `
-              <div class="space-y-3">
-                <div>
-                  <label class="label">Email Address (for Forgot PIN)</label>
-                  <input id="m-eu-email" type="email" value="${escapeHtml(u.email || '')}" class="input" />
-                </div>
-                <div>
-                  <label class="label">New 4-Digit Login PIN</label>
-                  <input id="m-eu-pin" type="text" inputmode="numeric" maxlength="4" value="${escapeHtml(u.pin || '')}" class="input font-bold" />
-                </div>
-                <button type="button" id="m-eu-save" class="btn btn-primary btn-lg w-full">Save Changes</button>
-              </div>
-            `);
-            document.getElementById('m-eu-save').onclick = () => {
-              const email = document.getElementById('m-eu-email').value.trim();
-              const pin = document.getElementById('m-eu-pin').value.replace(/\D/g, '').slice(0, 4);
-              if (!email || !email.includes('@')) return showToast('Enter a valid email address', 'error');
-              if (pin.length !== 4) return showToast('PIN must be 4 digits', 'error');
-              u.email = email;
-              u.pin = pin;
-              saveState();
-              closeModal();
-              renderUsers();
-              showToast(`Updated PIN & email for ${u.name}`, 'success');
-            };
-          }
-          return;
-        }
-        const toggleUserBtn = e.target.closest('[data-toggle-user]');
-        if (toggleUserBtn) {
-          const u = state.users.find(x => x.id === toggleUserBtn.dataset.toggleUser);
-          if (u) {
-            u.active = !u.active;
-            saveState();
-            renderUsers();
-            showToast(`${u.name} ${u.active ? 'enabled' : 'disabled'}`, 'info');
-          }
-          return;
-        }
       });
-
-      document.getElementById('setup-save-btn').onclick = () => {
-        const name = document.getElementById('setup-name').value.trim();
-        const email = document.getElementById('setup-email').value.trim();
-        const mobile = document.getElementById('setup-mobile').value.replace(/\D/g, '').slice(-10);
-        const pin = document.getElementById('setup-pin').value.replace(/\D/g, '').slice(0, 4);
-        if (!name) return showToast('Enter Admin name', 'error');
-        if (!email || !email.includes('@')) return showToast('Enter a valid email address', 'error');
-        if (mobile.length !== 10) return showToast('Enter a 10-digit mobile number', 'error');
-        if (pin.length !== 4) return showToast('Enter a 4-digit PIN', 'error');
-        const admin = { id: 'u_' + Date.now(), name, email, mobile, pin, role: 'admin', active: true };
-        state.users.push(admin);
-        state.activeUserId = admin.id;
-        state.register.openedBy = name;
-        addHistory({ type: 'auth', title: 'Admin Account Created', party: name, amount: 0, notes: email });
-        saveState();
-        enterApp();
-      };
-      document.getElementById('continue-pin-btn').onclick = () => startPinFlow(document.getElementById('login-identifier').value);
-      document.getElementById('verify-pin-btn').onclick = verifyPin;
-      document.getElementById('login-pin-input').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') verifyPin();
-      });
-      document.getElementById('forgot-pin-btn').onclick = sendPinToEmail;
-      document.getElementById('back-login-btn').onclick = () => {
-        document.getElementById('login-step-2').classList.add('hidden');
-        document.getElementById('login-step-1').classList.remove('hidden');
-        document.getElementById('mail-banner').classList.add('hidden');
-      };
-      document.getElementById('change-user-btn').onclick = () => {
-        document.getElementById('login-step-2').classList.add('hidden');
-        document.getElementById('login-step-1').classList.remove('hidden');
-        document.getElementById('mail-banner').classList.add('hidden');
-      };
-      document.getElementById('mail-autofill-btn').onclick = () => {
-        if (pendingLoginUser) {
-          document.getElementById('login-pin-input').value = pendingLoginUser.pin;
-          verifyPin();
-        }
-      };
-      document.getElementById('switch-user-btn').onclick = () => {
-        state.activeUserId = null;
-        saveState();
-        document.getElementById('login-step-2').classList.add('hidden');
-        document.getElementById('login-step-1').classList.remove('hidden');
-        enterApp();
-      };
 
       document.getElementById('qa-open-sale-modal').onclick = () => switchTab('sale');
       document.getElementById('qa-open-purchase-modal').onclick = () => switchTab('purchase');
@@ -2366,7 +2013,6 @@
 
       document.getElementById('hist-search').oninput = renderHistory;
       document.getElementById('hist-type-filter').onchange = renderHistory;
-      document.getElementById('hist-user-filter').onchange = renderHistory;
       document.getElementById('hist-export-csv').onclick = () => {
         const headers = ['Timestamp', 'Type', 'Title', 'Party', 'Amount', 'User', 'Notes'];
         const rows = state.history.map(h => [
@@ -2389,65 +2035,14 @@
         showToast('JSON backup downloaded', 'success');
       };
 
-      document.getElementById('users-add-btn').onclick = () => {
-        openModal('Add New Staff / Admin User', `
-          <div class="space-y-3">
-            <div>
-              <label class="label">Full Name</label>
-              <input id="m-u-name" type="text" placeholder="e.g. Counter 1 Cashier" class="input" />
-            </div>
-            <div>
-              <label class="label">Email Address (Required for Forgot PIN)</label>
-              <input id="m-u-email" type="email" placeholder="cashier@vijayaagencies.in" class="input" />
-            </div>
-            <div class="grid grid-2 gap-2-5">
-              <div>
-                <label class="label">10-Digit Mobile</label>
-                <input id="m-u-mobile" type="tel" maxlength="10" placeholder="9876543210" class="input" />
-              </div>
-              <div>
-                <label class="label">4-Digit Login PIN</label>
-                <input id="m-u-pin" type="text" inputmode="numeric" maxlength="4" placeholder="1234" class="input" />
-              </div>
-            </div>
-            <div>
-              <label class="label">Role</label>
-              <select id="m-u-role" class="select">
-                <option value="cashier">Cashier (POS, Register, UPI)</option>
-                <option value="admin">Admin (Full Control + Users)</option>
-              </select>
-            </div>
-            <button type="button" id="m-u-save" class="btn btn-primary btn-lg w-full">Create User</button>
-          </div>
-        `);
-        document.getElementById('m-u-save').onclick = () => {
-          const name = document.getElementById('m-u-name').value.trim();
-          const email = document.getElementById('m-u-email').value.trim();
-          const mobile = document.getElementById('m-u-mobile').value.replace(/\D/g, '').slice(-10);
-          const pin = document.getElementById('m-u-pin').value.replace(/\D/g, '').slice(0, 4);
-          const role = document.getElementById('m-u-role').value;
-          if (!name) return showToast('Enter user name', 'error');
-          if (!email || !email.includes('@')) return showToast('Enter a valid email address', 'error');
-          if (mobile.length !== 10) return showToast('Enter a valid 10-digit mobile number', 'error');
-          if (pin.length !== 4) return showToast('Enter a 4-digit login PIN', 'error');
-          state.users.push({ id: 'u_' + Date.now(), name, email, mobile, pin, role, active: true });
-          saveState();
-          closeModal();
-          renderUsers();
-          showToast(`${name} added with PIN & email`, 'success');
-        };
-      };
-
       document.getElementById('modal-close-btn').onclick = closeModal;
       document.getElementById('modal-overlay').onclick = (e) => {
         if (e.target.id === 'modal-overlay') closeModal();
       };
       window.addEventListener('resize', updateChart);
 
-      renderLoginUsers();
-      if (getActiveUser()) {
-        enterApp();
-      }
+      switchTab('dashboard');
+      renderAll();
     })();
   </script>
 </body>
