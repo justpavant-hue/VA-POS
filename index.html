@@ -1,0 +1,2323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vijaya Agencies — Offline-Ready Smart POS</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --indigo: #4f46e5;
+      --indigo-dark: #4338ca;
+      --violet: #7c3aed;
+      --fuchsia: #c026d3;
+      --emerald: #059669;
+      --teal: #0d9488;
+      --amber: #d97706;
+      --rose: #e11d48;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Layout Helpers */
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .items-baseline { align-items: baseline; }
+    .items-end { align-items: flex-end; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .justify-around { justify-content: space-around; }
+    .shrink-0 { flex-shrink: 0; }
+    .min-w-0 { min-width: 0; }
+    .w-full { width: 100%; }
+    .gap-1 { gap: 4px; }
+    .gap-1-5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-2-5 { gap: 10px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
+    .gap-5 { gap: 20px; }
+    .space-y-2 > * + * { margin-top: 8px; }
+    .space-y-2-5 > * + * { margin-top: 10px; }
+    .space-y-3 > * + * { margin-top: 12px; }
+    .space-y-4 > * + * { margin-top: 16px; }
+    .space-y-5 > * + * { margin-top: 20px; }
+
+    /* Grids */
+    .grid { display: grid; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-cols-1 { grid-template-columns: minmax(0, 1fr); }
+    @media (min-width: 640px) {
+      .sm-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sm-flex-row { flex-direction: row; }
+      .sm-items-center { align-items: center; }
+      .sm-text-right { text-align: right; }
+      .sm-inline-flex { display: inline-flex; }
+      .sm-block { display: block; }
+    }
+    @media (min-width: 1024px) {
+      .lg-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .lg-grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .lg-grid-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .lg-span-2 { grid-column: span 2 / span 2; }
+      .lg-span-5 { grid-column: span 5 / span 5; }
+      .lg-span-7 { grid-column: span 7 / span 7; }
+      .lg-flex { display: flex; }
+      .lg-hidden { display: none !important; }
+      .lg-pb-0 { padding-bottom: 0; }
+    }
+
+    /* Cards & Surfaces */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .card-lg { padding: 20px; border-radius: 20px; }
+    .hero-strip {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #c026d3 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 18px 20px;
+      box-shadow: 0 10px 25px rgba(79, 70, 229, 0.22);
+    }
+    .dark-box {
+      background: #0f172a;
+      color: #fff;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .sub-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    /* Typography */
+    .text-xs { font-size: 12px; line-height: 1.4; }
+    .text-xxs { font-size: 11px; line-height: 1.35; }
+    .text-sm { font-size: 14px; line-height: 1.45; }
+    .text-base { font-size: 16px; line-height: 1.5; }
+    .text-lg { font-size: 18px; line-height: 1.35; }
+    .text-xl { font-size: 20px; line-height: 1.3; }
+    .text-2xl { font-size: 24px; line-height: 1.2; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .font-semibold { font-weight: 600; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-wide { letter-spacing: 0.05em; }
+    .text-center { text-align: center; }
+    .text-left { text-align: left; }
+    .text-right { text-align: right; }
+    .text-muted { color: var(--muted); }
+
+    /* Colors */
+    .text-indigo { color: var(--indigo); }
+    .text-emerald { color: var(--emerald); }
+    .text-teal { color: var(--teal); }
+    .text-amber { color: var(--amber); }
+    .text-rose { color: var(--rose); }
+    .text-white { color: #fff; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+    .b-emerald { background: #d1fae5; color: #065f46; }
+    .b-amber { background: #fef3c7; color: #92400e; }
+    .b-indigo { background: #e0e7ff; color: #3730a3; }
+    .b-teal { background: #ccfbf1; color: #115e59; }
+    .b-rose { background: #ffe4e6; color: #9f1239; }
+    .b-violet { background: #ede9fe; color: #5b21b6; }
+    .b-slate { background: #e2e8f0; color: #1e293b; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-lg { padding: 12px 18px; font-size: 14px; border-radius: 14px; }
+    .btn-primary { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25); }
+    .btn-emerald { background: linear-gradient(135deg, #10b981, #0d9488); color: #fff; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); }
+    .btn-amber { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; }
+    .btn-rose { background: #e11d48; color: #fff; }
+    .btn-dark { background: #0f172a; color: #fff; }
+    .btn-teal { background: #0d9488; color: #fff; }
+    .btn-white { background: #fff; color: #4338ca; }
+    .btn-soft-indigo { background: #eef2ff; color: #4338ca; }
+    .btn-soft-emerald { background: #ecfdf5; color: #047857; }
+    .btn-soft-rose { background: #fff1f2; color: #be123c; }
+    .btn-soft-teal { background: #f0fdfa; color: #0f766e; }
+    .btn-outline { background: #fff; color: #334155; border-color: #cbd5e1; }
+    .btn-glass { background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.28); }
+    .btn-glass:hover { background: rgba(255,255,255,0.26); }
+
+    /* Inputs */
+    .input, .select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+    }
+    .input:focus, .select:focus {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+    .label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+
+    /* Login */
+    .login-bg {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #c026d3 100%);
+    }
+    .login-card {
+      background: rgba(255,255,255,0.97);
+      border-radius: 24px;
+      padding: 28px;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: 0 24px 50px rgba(15, 23, 42, 0.28);
+    }
+
+    /* Header & Nav */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255,255,255,0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .nav-bar {
+      display: none;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+    @media (min-width: 1024px) { .nav-bar { display: flex; } }
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: #475569;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-tab.active {
+      background: #fff;
+      color: #4338ca;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .mob-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 6px 4px;
+      display: flex;
+      justify-content: space-around;
+    }
+    .mob-tab {
+      border: none;
+      background: transparent;
+      color: #64748b;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .mob-tab.active { color: #4f46e5; background: #eef2ff; }
+
+    /* Toast, OTP Banner & Modal */
+    .toast-wrap {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+      width: calc(100% - 32px);
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+    }
+    .otp-banner {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 130;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 420px;
+      width: 92%;
+    }
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: #fff;
+      border-radius: 22px;
+      max-width: 480px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+    }
+    .scroll-box { overflow-y: auto; padding-right: 4px; }
+    .h-240 { max-height: 240px; }
+    .h-380 { max-height: 380px; }
+    .h-460 { max-height: 460px; }
+    .app-pb { padding-bottom: 84px; }
+    .icon { width: 16px; height: 16px; display: inline-block; vertical-align: middle; flex-shrink: 0; }
+    .icon-sm { width: 14px; height: 14px; }
+    .icon-lg { width: 22px; height: 22px; }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 800; font-size: 13px; shrink: 0;
+    }
+    .prod-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; text-align: left; display: flex; flex-direction: column;
+      justify-content: space-between; gap: 8px; transition: border-color 0.15s;
+    }
+    .prod-card:hover { border-color: var(--indigo); }
+    .chart-wrap { position: relative; height: 240px; width: 100%; }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-wrap"></div>
+
+  <!-- Simulated SMS OTP Banner -->
+  <div id="otp-banner" class="otp-banner hidden">
+    <div class="avatar" style="background:rgba(99,102,241,0.25);color:#a5b4fc;">OTP</div>
+    <div class="flex-1 min-w-0">
+      <div class="text-xxs" style="color:#c7d2fe;">Offline Simulated SMS OTP</div>
+      <div id="otp-banner-text" class="text-sm font-bold truncate"></div>
+    </div>
+    <button id="otp-autofill-btn" type="button" class="btn btn-primary" style="padding:6px 12px;">Auto-fill</button>
+  </div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="login-bg">
+    <div class="login-card">
+      <div class="flex items-center gap-3" style="margin-bottom:22px;">
+        <div class="avatar" style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#4f46e5,#c026d3);">
+          <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold" style="margin:0;">Vijaya Agencies POS</h1>
+          <p class="text-xs text-muted" style="margin:2px 0 0;">విజయ ఏజెన్సీస్ • Nagarampalem, Guntur</p>
+        </div>
+      </div>
+
+      <!-- Step 1 -->
+      <div id="login-step-1" class="space-y-4">
+        <div>
+          <span class="label uppercase tracking-wide">Quick Select Staff / Admin</span>
+          <div id="login-user-chips" class="grid grid-cols-1 sm-grid-2 gap-2"></div>
+        </div>
+
+        <div class="flex items-center gap-2 text-xxs font-bold text-muted" style="margin:8px 0;">
+          <div style="flex:1;height:1px;background:#e2e8f0;"></div>
+          <span>OR ENTER MOBILE</span>
+          <div style="flex:1;height:1px;background:#e2e8f0;"></div>
+        </div>
+
+        <div>
+          <label for="login-mobile" class="label">Registered Mobile Number (+91)</label>
+          <input id="login-mobile" type="tel" maxlength="10" placeholder="9396339996" class="input" />
+        </div>
+
+        <button id="send-otp-btn" type="button" class="btn btn-primary btn-lg w-full">
+          Send Login OTP
+        </button>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="login-step-2" class="hidden space-y-4">
+        <div class="sub-box flex items-center justify-between" style="background:#eef2ff;border-color:#c7d2fe;">
+          <div>
+            <div id="otp-user-label" class="text-sm font-bold" style="color:#1e1b4b;"></div>
+            <div id="otp-mobile-label" class="text-xs font-semibold text-indigo"></div>
+          </div>
+          <button id="change-user-btn" type="button" class="btn btn-soft-indigo" style="padding:5px 10px;">Change</button>
+        </div>
+
+        <div>
+          <label for="login-otp-input" class="label">Enter 4-Digit OTP</label>
+          <input id="login-otp-input" type="text" inputmode="numeric" maxlength="4" placeholder="• • • •" class="input text-center text-2xl font-extrabold" style="letter-spacing:0.5em;" />
+        </div>
+
+        <div class="flex gap-2">
+          <button id="resend-otp-btn" type="button" class="btn btn-outline btn-lg">Resend</button>
+          <button id="verify-otp-btn" type="button" class="btn btn-emerald btn-lg flex-1">Verify & Open POS</button>
+        </div>
+      </div>
+
+      <p class="text-center text-xxs text-muted" style="margin-top:20px;">100% Offline-Ready • Zero External Dependencies • Saved Locally</p>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="app-shell" class="hidden app-pb lg-pb-0">
+    <header class="header no-print">
+      <div class="container header-inner">
+        <div class="flex items-center gap-2-5 min-w-0">
+          <div class="avatar" style="background:linear-gradient(135deg,#4f46e5,#c026d3);">VA</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-sm truncate">Vijaya Agencies</span>
+              <span id="header-shift-badge" class="badge b-emerald hidden sm-inline-flex">Shift Open</span>
+              <span class="badge b-indigo hidden sm-inline-flex">Offline Ready</span>
+            </div>
+            <div class="text-xxs text-muted truncate">POS • Cash Register • Multi-UPI</div>
+          </div>
+        </div>
+
+        <nav class="nav-bar" aria-label="Main Navigation">
+          <button type="button" data-tab="dashboard" class="nav-tab">Dashboard</button>
+          <button type="button" data-tab="sale" class="nav-tab">Sale</button>
+          <button type="button" data-tab="purchase" class="nav-tab">Purchase</button>
+          <button type="button" data-tab="register" class="nav-tab">Cash Register</button>
+          <button type="button" data-tab="upi" class="nav-tab">Multi-UPI</button>
+          <button type="button" data-tab="history" class="nav-tab">History</button>
+          <button type="button" data-tab="users" id="nav-users-desktop" class="nav-tab">Users</button>
+        </nav>
+
+        <button id="switch-user-btn" type="button" class="btn btn-outline" style="padding:5px 10px;">
+          <span id="active-user-avatar" class="avatar" style="width:26px;height:26px;font-size:11px;background:#4f46e5;"></span>
+          <span class="hidden sm-block text-left">
+            <span id="active-user-name" class="text-xs font-bold" style="display:block;line-height:1.1;"></span>
+            <span id="active-user-role" class="text-xxs font-bold uppercase"></span>
+          </span>
+          <span class="text-xxs text-muted">Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="container" style="padding-top:20px;padding-bottom:24px;">
+
+      <!-- ==================== TAB 1: DASHBOARD ==================== -->
+      <section id="tab-dashboard" class="tab-panel space-y-5">
+        <div class="hero-strip space-y-3">
+          <div class="flex flex-col sm-flex-row sm-items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-extrabold" style="margin:0;">⚡ Dashboard Quick Add</h2>
+              <p class="text-xs" style="margin:2px 0 0;color:#e0e7ff;">Instant 1-tap billing, stock purchase, cash & UPI entries</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="qa-open-sale-modal" type="button" class="btn btn-white">+ Quick Sale</button>
+              <button id="qa-open-purchase-modal" type="button" class="btn" style="background:#34d399;color:#064e3b;">+ Quick Purchase</button>
+              <button id="qa-open-upi-rx-modal" type="button" class="btn" style="background:#fcd34d;color:#78350f;">↓ UPI Received</button>
+              <button id="qa-open-upi-pay-modal" type="button" class="btn" style="background:#fda4af;color:#881337;">↑ UPI Pay</button>
+              <button id="qa-open-cash-modal" type="button" class="btn btn-glass">Cash In/Out</button>
+              <button id="qa-open-product-modal" type="button" class="btn btn-glass">+ Add Item</button>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid rgba(255,255,255,0.22);padding-top:12px;">
+            <div class="text-xxs font-bold uppercase tracking-wide" style="color:#e0e7ff;margin-bottom:8px;">1-Tap Fast Sale Presets (Adds to Sale Cart & Opens POS)</div>
+            <div id="dashboard-quick-presets" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="grid grid-2 lg-grid-5 gap-3">
+          <div class="card">
+            <div class="text-xs font-bold text-muted">Total Sales</div>
+            <div id="kpi-sales" class="text-xl font-extrabold" style="margin-top:6px;">₹0</div>
+            <div id="kpi-sales-count" class="text-xxs font-bold text-emerald" style="margin-top:2px;">0 bills</div>
+          </div>
+          <div class="card">
+            <div class="text-xs font-bold text-muted">Purchases</div>
+            <div id="kpi-purchases" class="text-xl font-extrabold" style="margin-top:6px;">₹0</div>
+            <div id="kpi-purchases-count" class="text-xxs font-bold text-amber" style="margin-top:2px;">0 entries</div>
+          </div>
+          <div class="card">
+            <div class="text-xs font-bold text-muted">Cash in Drawer</div>
+            <div id="kpi-cash" class="text-xl font-extrabold" style="margin-top:6px;">₹0</div>
+            <div class="text-xxs font-bold text-indigo" style="margin-top:2px;">Expected register</div>
+          </div>
+          <div class="card">
+            <div class="text-xs font-bold text-muted">UPI Received</div>
+            <div id="kpi-upi-rx" class="text-xl font-extrabold text-teal" style="margin-top:6px;">₹0</div>
+            <div id="kpi-upi-rx-count" class="text-xxs font-bold text-teal" style="margin-top:2px;">0 receipts</div>
+          </div>
+          <div class="card">
+            <div class="text-xs font-bold text-muted">UPI Paid</div>
+            <div id="kpi-upi-pay" class="text-xl font-extrabold text-rose" style="margin-top:6px;">₹0</div>
+            <div id="kpi-upi-pay-count" class="text-xxs font-bold text-rose" style="margin-top:2px;">0 payouts</div>
+          </div>
+        </div>
+
+        <!-- Chart & Recent -->
+        <div class="grid grid-cols-1 lg-grid-3 gap-4">
+          <div class="card card-lg lg-span-2">
+            <div class="flex items-center justify-between" style="margin-bottom:12px;">
+              <h3 class="text-sm font-extrabold" style="margin:0;">Sales vs Purchases & UPI Flow</h3>
+              <span class="text-xxs font-bold text-muted">Offline Canvas Chart</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="dashboard-chart"></canvas>
+            </div>
+          </div>
+
+          <div class="card card-lg flex flex-col">
+            <div class="flex items-center justify-between" style="margin-bottom:12px;">
+              <h3 class="text-sm font-extrabold" style="margin:0;">Recent Activity</h3>
+              <button type="button" data-jump-tab="history" class="btn btn-soft-indigo" style="padding:4px 10px;">View All</button>
+            </div>
+            <div id="dashboard-recent-list" class="space-y-2 scroll-box h-240 flex-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: SALE POS ==================== -->
+      <section id="tab-sale" class="tab-panel hidden">
+        <div class="grid grid-cols-1 lg-grid-12 gap-5">
+          <div class="lg-span-7 space-y-4">
+            <div class="card space-y-3">
+              <div class="flex flex-col sm-flex-row gap-2">
+                <input id="sale-search" type="text" placeholder="Search cool drinks, water cans, cases..." class="input flex-1" />
+                <button id="sale-add-new-product-btn" type="button" class="btn btn-soft-indigo shrink-0">+ New Product</button>
+              </div>
+              <div id="sale-category-pills" class="flex gap-1-5 no-scrollbar" style="overflow-x:auto;padding-bottom:2px;"></div>
+            </div>
+
+            <div id="sale-product-grid" class="grid grid-2 sm-grid-3 gap-3"></div>
+          </div>
+
+          <div class="lg-span-5">
+            <div class="card card-lg space-y-4">
+              <div class="flex items-center justify-between" style="border-bottom:1px solid #f1f5f9;padding-bottom:10px;">
+                <div>
+                  <h2 class="text-base font-extrabold" style="margin:0;">Current Sale Bill</h2>
+                  <div id="sale-next-bill-no" class="text-xs font-bold text-indigo"></div>
+                </div>
+                <button id="sale-clear-cart-btn" type="button" class="btn btn-soft-rose">Clear</button>
+              </div>
+
+              <div class="grid grid-cols-1 sm-grid-2 gap-2-5">
+                <div>
+                  <label for="sale-customer-name" class="label">Customer / Shop Name</label>
+                  <input id="sale-customer-name" type="text" placeholder="Walk-in Customer" class="input" />
+                </div>
+                <div>
+                  <label for="sale-customer-phone" class="label">WhatsApp / Mobile</label>
+                  <input id="sale-customer-phone" type="tel" maxlength="10" placeholder="Optional" class="input" />
+                </div>
+              </div>
+
+              <div id="sale-cart-items" class="space-y-2 scroll-box h-240"></div>
+
+              <div class="grid grid-2 gap-2-5" style="border-top:1px solid #f1f5f9;padding-top:10px;">
+                <div>
+                  <label for="sale-discount" class="label">Discount (₹)</label>
+                  <input id="sale-discount" type="number" min="0" value="0" class="input" />
+                </div>
+                <div>
+                  <label for="sale-empty-cans" class="label">Empty 20L Cans Returned</label>
+                  <input id="sale-empty-cans" type="number" min="0" value="0" class="input" />
+                </div>
+              </div>
+
+              <div class="space-y-2-5" style="border-top:1px solid #f1f5f9;padding-top:10px;">
+                <span class="label uppercase tracking-wide">Payment Mode</span>
+                <div class="grid grid-4 gap-1-5">
+                  <button type="button" data-pay-mode="cash" class="sale-pay-btn btn btn-outline">Cash</button>
+                  <button type="button" data-pay-mode="upi" class="sale-pay-btn btn btn-outline">UPI</button>
+                  <button type="button" data-pay-mode="split" class="sale-pay-btn btn btn-outline">Split</button>
+                  <button type="button" data-pay-mode="credit" class="sale-pay-btn btn btn-outline">Credit</button>
+                </div>
+
+                <div id="sale-upi-box" class="hidden sub-box space-y-2" style="background:#f0fdfa;border-color:#99f6e4;">
+                  <div>
+                    <label for="sale-upi-select" class="label" style="color:#115e59;">Receive Into UPI ID</label>
+                    <select id="sale-upi-select" class="select"></select>
+                  </div>
+                  <div id="sale-split-inputs" class="hidden grid grid-2 gap-2">
+                    <div>
+                      <label for="sale-split-cash" class="label">Cash Part (₹)</label>
+                      <input id="sale-split-cash" type="number" min="0" value="0" class="input" />
+                    </div>
+                    <div>
+                      <label for="sale-split-upi" class="label" style="color:#0f766e;">UPI Part (₹)</label>
+                      <input id="sale-split-upi" type="number" min="0" value="0" class="input" />
+                    </div>
+                  </div>
+                  <button id="sale-show-qr-btn" type="button" class="btn btn-teal w-full">Show Customer UPI QR</button>
+                </div>
+              </div>
+
+              <div class="dark-box space-y-1">
+                <div class="flex justify-between text-xs" style="color:#cbd5e1;">
+                  <span>Subtotal</span>
+                  <span id="sale-subtotal">₹0</span>
+                </div>
+                <div class="flex justify-between items-baseline">
+                  <span class="text-sm font-bold">Grand Total</span>
+                  <span id="sale-grand-total" class="text-2xl font-extrabold" style="color:#34d399;">₹0</span>
+                </div>
+                <div id="sale-total-words" class="text-xxs" style="color:#cbd5e1;font-style:italic;"></div>
+              </div>
+
+              <button id="sale-complete-btn" type="button" class="btn btn-emerald btn-lg w-full">
+                Complete Sale & Generate Receipt
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: PURCHASE ==================== -->
+      <section id="tab-purchase" class="tab-panel hidden">
+        <div class="grid grid-cols-1 lg-grid-12 gap-5">
+          <div class="card card-lg lg-span-7 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-extrabold" style="margin:0;">Record Stock Purchase</h2>
+                <p class="text-xs text-muted" style="margin:2px 0 0;">Add supplier stock inward & auto-update inventory</p>
+              </div>
+              <span class="badge b-amber">Stock Inward</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm-grid-3 gap-3">
+              <div>
+                <label for="pur-supplier" class="label">Supplier / Distributor</label>
+                <input id="pur-supplier" type="text" placeholder="e.g. HCCB / Bisleri Plant" class="input" />
+              </div>
+              <div>
+                <label for="pur-invoice" class="label">Supplier Bill / Ref No.</label>
+                <input id="pur-invoice" type="text" placeholder="INV-1042" class="input" />
+              </div>
+              <div>
+                <label for="pur-pay-mode" class="label">Payment Mode</label>
+                <select id="pur-pay-mode" class="select">
+                  <option value="cash">Cash (From Register)</option>
+                  <option value="upi">UPI Paid</option>
+                  <option value="credit">Credit / Udhar</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="pur-upi-wrap" class="hidden">
+              <label for="pur-upi-select" class="label text-rose">Pay From UPI Account</label>
+              <select id="pur-upi-select" class="select"></select>
+            </div>
+
+            <div class="sub-box space-y-3">
+              <div class="text-xs font-bold">Add Item to Purchase Bill</div>
+              <div class="grid grid-cols-1 sm-grid-3 gap-2-5">
+                <div>
+                  <label for="pur-item-select" class="label">Product</label>
+                  <select id="pur-item-select" class="select"></select>
+                </div>
+                <div>
+                  <label for="pur-item-qty" class="label">Qty</label>
+                  <input id="pur-item-qty" type="number" min="1" value="10" class="input" />
+                </div>
+                <div>
+                  <label for="pur-item-cost" class="label">Cost/Unit (₹)</label>
+                  <input id="pur-item-cost" type="number" min="0" value="0" class="input" />
+                </div>
+              </div>
+              <button id="pur-add-line-btn" type="button" class="btn btn-primary w-full">+ Add Line Item</button>
+            </div>
+
+            <div id="pur-lines-list" class="space-y-2"></div>
+
+            <div class="flex flex-col sm-flex-row sm-items-center justify-between gap-3" style="border-top:1px solid #f1f5f9;padding-top:12px;">
+              <div>
+                <div class="text-xs text-muted font-bold">Total Purchase Amount</div>
+                <div id="pur-total-display" class="text-2xl font-extrabold text-amber">₹0</div>
+              </div>
+              <button id="pur-save-btn" type="button" class="btn btn-amber btn-lg">Save Purchase & Update Stock</button>
+            </div>
+          </div>
+
+          <div class="card card-lg lg-span-5 flex flex-col">
+            <div class="flex items-center justify-between" style="margin-bottom:12px;">
+              <h3 class="text-sm font-extrabold" style="margin:0;">Current Inventory Stock</h3>
+              <span id="inv-total-items" class="badge b-indigo">0 items</span>
+            </div>
+            <div id="purchase-stock-list" class="space-y-2 scroll-box h-460"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: CASH REGISTER ==================== -->
+      <section id="tab-register" class="tab-panel hidden">
+        <div class="grid grid-cols-1 lg-grid-12 gap-5">
+          <div class="lg-span-5 space-y-4">
+            <div class="card card-lg space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 class="text-base font-extrabold" style="margin:0;">Cash Counter Register</h2>
+                  <p class="text-xs text-muted" style="margin:2px 0 0;">Live drawer reconciliation & shift tally</p>
+                </div>
+                <span id="reg-status-pill" class="badge"></span>
+              </div>
+
+              <div class="space-y-2 text-sm">
+                <div class="flex justify-between" style="padding:6px 0;border-bottom:1px solid #f1f5f9;"><span class="text-muted">Opening Float</span><strong id="reg-opening">₹0</strong></div>
+                <div class="flex justify-between" style="padding:6px 0;border-bottom:1px solid #f1f5f9;"><span class="text-emerald">+ Cash Sales</span><strong id="reg-cash-sales" class="text-emerald">₹0</strong></div>
+                <div class="flex justify-between" style="padding:6px 0;border-bottom:1px solid #f1f5f9;"><span class="text-indigo">+ Cash In (Added)</span><strong id="reg-cash-in" class="text-indigo">₹0</strong></div>
+                <div class="flex justify-between" style="padding:6px 0;border-bottom:1px solid #f1f5f9;"><span class="text-amber">- Cash Purchases</span><strong id="reg-cash-purchases" class="text-amber">₹0</strong></div>
+                <div class="flex justify-between" style="padding:6px 0;border-bottom:1px solid #f1f5f9;"><span class="text-rose">- Cash Out / Expenses</span><strong id="reg-cash-out" class="text-rose">₹0</strong></div>
+                <div class="flex justify-between text-base" style="padding-top:8px;"><strong>Expected Cash in Drawer</strong><strong id="reg-expected" class="text-indigo">₹0</strong></div>
+              </div>
+
+              <div class="grid grid-2 gap-2">
+                <button id="reg-cash-in-btn" type="button" class="btn btn-soft-indigo">+ Cash In</button>
+                <button id="reg-cash-out-btn" type="button" class="btn btn-soft-rose">- Cash Out / Expense</button>
+              </div>
+
+              <div style="border-top:1px solid #f1f5f9;padding-top:12px;">
+                <button id="reg-open-shift-btn" type="button" class="hidden btn btn-emerald btn-lg w-full">Open New Shift</button>
+                <button id="reg-close-shift-btn" type="button" class="btn btn-dark btn-lg w-full">Save Tally & Close Shift</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card card-lg lg-span-7 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-extrabold" style="margin:0;">INR Denomination Counter</h3>
+                <p class="text-xs text-muted" style="margin:2px 0 0;">Count physical notes & coins to verify drawer</p>
+              </div>
+              <button id="reg-clear-denom-btn" type="button" class="btn btn-outline">Reset Counts</button>
+            </div>
+
+            <div id="denom-grid" class="grid grid-2 sm-grid-3 gap-2-5"></div>
+
+            <div class="dark-box flex flex-col sm-flex-row sm-items-center justify-between gap-3">
+              <div>
+                <div class="text-xs" style="color:#cbd5e1;">Counted Physical Cash</div>
+                <div id="reg-counted-total" class="text-2xl font-extrabold">₹0</div>
+                <div id="reg-counted-words" class="text-xxs" style="color:#cbd5e1;font-style:italic;"></div>
+              </div>
+              <div class="sm-text-right">
+                <div class="text-xs" style="color:#cbd5e1;">Difference vs Expected</div>
+                <div id="reg-diff-display" class="text-lg font-extrabold"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button id="reg-share-wa" type="button" class="btn btn-emerald flex-1">WhatsApp Tally</button>
+              <button id="reg-share-wab" type="button" class="btn btn-teal flex-1">WA Business</button>
+              <button id="reg-copy-tally" type="button" class="btn btn-outline">Copy</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: MULTI-UPI ==================== -->
+      <section id="tab-upi" class="tab-panel hidden space-y-5">
+        <div class="card card-lg flex flex-col sm-flex-row sm-items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-extrabold" style="margin:0;">Multiple UPI Accounts & Payments</h2>
+            <p class="text-xs text-muted" style="margin:2px 0 0;">Track UPI Received & UPI Paid across multiple VPAs / QR counters</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="upi-add-account-btn" type="button" class="btn btn-soft-indigo">+ Add UPI ID</button>
+            <button id="upi-log-rx-btn" type="button" class="btn btn-emerald">↓ Record UPI Received</button>
+            <button id="upi-log-pay-btn" type="button" class="btn btn-rose">↑ Record UPI Pay</button>
+          </div>
+        </div>
+
+        <div id="upi-accounts-grid" class="grid grid-cols-1 sm-grid-2 lg-grid-3 gap-4"></div>
+
+        <div class="card card-lg space-y-3">
+          <div class="flex flex-col sm-flex-row sm-items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold" style="margin:0;">UPI Received & Paid Ledger</h3>
+            <div class="flex gap-2">
+              <select id="upi-filter-account" class="select" style="width:auto;padding:6px 10px;font-size:12px;">
+                <option value="all">All UPI IDs</option>
+              </select>
+              <select id="upi-filter-dir" class="select" style="width:auto;padding:6px 10px;font-size:12px;">
+                <option value="all">Received & Paid</option>
+                <option value="upi_rx">Received Only</option>
+                <option value="upi_pay">Paid Only</option>
+              </select>
+            </div>
+          </div>
+          <div id="upi-ledger-list" class="space-y-2 scroll-box h-380"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 6: HISTORY ==================== -->
+      <section id="tab-history" class="tab-panel hidden space-y-4">
+        <div class="card card-lg space-y-3">
+          <div class="flex flex-col sm-flex-row sm-items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold" style="margin:0;">Complete Business History</h2>
+              <p class="text-xs text-muted" style="margin:2px 0 0;">Sales, Purchases, Cash Register Shifts, UPI & Login Audit</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="hist-export-csv" type="button" class="btn btn-soft-emerald">Export CSV</button>
+              <button id="hist-backup-json" type="button" class="btn btn-soft-indigo">Backup JSON</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm-grid-3 gap-2-5">
+            <input id="hist-search" type="text" placeholder="Search bill no., party, item, UTR..." class="input" />
+            <select id="hist-type-filter" class="select">
+              <option value="all">All Activity Types</option>
+              <option value="sale">Sales Bills</option>
+              <option value="purchase">Stock Purchases</option>
+              <option value="upi_rx">UPI Received</option>
+              <option value="upi_pay">UPI Paid</option>
+              <option value="cash_in">Cash In</option>
+              <option value="cash_out">Cash Out / Expenses</option>
+              <option value="shift_close">Register Shift Tallies</option>
+              <option value="auth">OTP Login Audit</option>
+            </select>
+            <select id="hist-user-filter" class="select">
+              <option value="all">All Users</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="history-list" class="space-y-2-5"></div>
+      </section>
+
+      <!-- ==================== TAB 7: USERS ==================== -->
+      <section id="tab-users" class="tab-panel hidden space-y-4">
+        <div class="card card-lg flex flex-col sm-flex-row sm-items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-extrabold" style="margin:0;">Multi-User & OTP Access Control</h2>
+            <p class="text-xs text-muted" style="margin:2px 0 0;">Manage Admin and Cashier accounts for OTP login</p>
+          </div>
+          <button id="users-add-btn" type="button" class="btn btn-primary">+ Add User</button>
+        </div>
+
+        <div id="users-grid" class="grid grid-cols-1 sm-grid-2 lg-grid-3 gap-4"></div>
+      </section>
+
+    </main>
+
+    <!-- Mobile Bottom Nav -->
+    <nav class="mob-nav lg-hidden no-print" aria-label="Mobile Navigation">
+      <button type="button" data-tab="dashboard" class="mob-tab">Home</button>
+      <button type="button" data-tab="sale" class="mob-tab">Sale</button>
+      <button type="button" data-tab="purchase" class="mob-tab">Buy</button>
+      <button type="button" data-tab="register" class="mob-tab">Cash</button>
+      <button type="button" data-tab="upi" class="mob-tab">UPI</button>
+      <button type="button" data-tab="history" class="mob-tab">History</button>
+      <button type="button" data-tab="users" id="nav-users-mobile" class="mob-tab">Users</button>
+    </nav>
+  </div>
+
+  <!-- GENERIC MODAL -->
+  <div id="modal-overlay" class="modal-overlay hidden no-print">
+    <div class="modal-box">
+      <div class="flex items-center justify-between" style="padding:16px 20px;border-bottom:1px solid #f1f5f9;">
+        <h3 id="modal-title" class="text-base font-extrabold" style="margin:0;"></h3>
+        <button id="modal-close-btn" type="button" class="btn btn-outline" style="padding:4px 10px;">✕</button>
+      </div>
+      <div id="modal-body" class="scroll-box space-y-4" style="padding:20px;"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'vijaya_agencies_pos_v1';
+
+      const DEFAULT_STATE = {
+        users: [
+          { id: 'u1', name: 'Srinivas (Owner)', mobile: '9396339996', role: 'admin', active: true },
+          { id: 'u2', name: 'Ravi (Counter 1)', mobile: '9848011223', role: 'cashier', active: true },
+          { id: 'u3', name: 'Kiran (Dispatch)', mobile: '9848044556', role: 'cashier', active: true }
+        ],
+        activeUserId: null,
+        upiAccounts: [
+          { id: 'upi1', label: 'Vijaya Main QR (PhonePe)', vpa: '9396339996@ybl', bank: 'PhonePe Business', active: true },
+          { id: 'upi2', label: 'Counter 2 GPay', vpa: 'vijayaagencies@okicici', bank: 'Google Pay', active: true },
+          { id: 'upi3', label: 'Owner Paytm', vpa: '9396339996@paytm', bank: 'Paytm', active: true }
+        ],
+        products: [
+          { id: 'p1', name: '20L Water Can (Refill)', category: 'Water', price: 30, cost: 15, stock: 120, quick: true },
+          { id: 'p2', name: '1L Water Case (12 Btl)', category: 'Water', price: 140, cost: 110, stock: 45, quick: true },
+          { id: 'p3', name: '500ml Water Case (24 Btl)', category: 'Water', price: 160, cost: 125, stock: 60, quick: true },
+          { id: 'p4', name: 'Thums Up 2.25L Case (9)', category: 'Cool Drinks', price: 760, cost: 690, stock: 28, quick: true },
+          { id: 'p5', name: 'Sprite 750ml Case (24)', category: 'Cool Drinks', price: 820, cost: 745, stock: 22, quick: true },
+          { id: 'p6', name: 'Maaza 600ml Case (24)', category: 'Juices', price: 780, cost: 705, stock: 18, quick: false },
+          { id: 'p7', name: 'Kinley Soda 750ml (24)', category: 'Soda', price: 410, cost: 340, stock: 35, quick: true },
+          { id: 'p8', name: '250ml Party Pack (24)', category: 'Cool Drinks', price: 430, cost: 375, stock: 40, quick: false }
+        ],
+        register: {
+          isOpen: true,
+          openingFloat: 2000,
+          openedAt: new Date().toISOString(),
+          openedBy: 'Srinivas (Owner)',
+          denoms: { 500: 0, 200: 0, 100: 0, 50: 0, 20: 0, 10: 0, 5: 0, 2: 0, 1: 0 }
+        },
+        billCounter: 1,
+        history: []
+      };
+
+      let state = loadState();
+      let cart = [];
+      let purchaseLines = [];
+      let salePayMode = 'cash';
+      let saleCategory = 'All';
+      let pendingLoginUser = null;
+      let generatedOtp = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              ...DEFAULT_STATE,
+              ...parsed,
+              register: { ...DEFAULT_STATE.register, ...(parsed.register || {}) }
+            };
+          }
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function formatINR(num) {
+        const n = Number(num) || 0;
+        const sign = n < 0 ? '-' : '';
+        return sign + '₹' + Math.abs(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+      }
+
+      function numberToIndianWords(num) {
+        const n = Math.floor(Math.abs(Number(num) || 0));
+        if (n === 0) return 'Zero Rupees Only';
+        const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+          'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+        const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+        const twoDigits = (x) => x < 20 ? ones[x] : tens[Math.floor(x / 10)] + (x % 10 ? ' ' + ones[x % 10] : '');
+        const threeDigits = (x) => {
+          const h = Math.floor(x / 100);
+          const r = x % 100;
+          return (h ? ones[h] + ' Hundred' + (r ? ' ' : '') : '') + (r ? twoDigits(r) : '');
+        };
+        let words = '';
+        const crore = Math.floor(n / 10000000);
+        const lakh = Math.floor((n % 10000000) / 100000);
+        const thousand = Math.floor((n % 100000) / 1000);
+        const rest = n % 1000;
+        if (crore) words += twoDigits(crore) + ' Crore ';
+        if (lakh) words += twoDigits(lakh) + ' Lakh ';
+        if (thousand) words += twoDigits(thousand) + ' Thousand ';
+        if (rest) words += threeDigits(rest);
+        return (num < 0 ? 'Minus ' : '') + words.trim() + ' Rupees Only';
+      }
+
+      function formatTime(iso) {
+        const d = new Date(iso);
+        return d.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+      }
+
+      function showToast(msg, type = 'info') {
+        const styles = {
+          success: 'background:#059669;color:#fff;',
+          error: 'background:#e11d48;color:#fff;',
+          info: 'background:#0f172a;color:#fff;',
+          warning: 'background:#f59e0b;color:#0f172a;'
+        };
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.setAttribute('style', styles[type] || styles.info);
+        el.textContent = msg;
+        document.getElementById('toast-container').appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard', 'success')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copied to clipboard', 'success');
+        } catch (e) {
+          showToast('Copy failed', 'error');
+        }
+        ta.remove();
+      }
+
+      function shareWhatsApp(text, business = false) {
+        const encoded = encodeURIComponent(text);
+        const url = business ? `https://api.whatsapp.com/send?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+
+      function getActiveUser() {
+        return state.users.find(u => u.id === state.activeUserId) || null;
+      }
+
+      function addHistory(entry) {
+        const u = getActiveUser();
+        state.history.unshift({
+          id: 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          timestamp: new Date().toISOString(),
+          userId: u ? u.id : 'system',
+          userName: u ? u.name : 'System',
+          userRole: u ? u.role : 'admin',
+          ...entry
+        });
+        saveState();
+      }
+
+      // ==================== LOGIN & OTP ====================
+      function renderLoginUsers() {
+        const box = document.getElementById('login-user-chips');
+        box.innerHTML = state.users.filter(u => u.active).map(u => `
+          <button type="button" data-login-uid="${u.id}" class="sub-box flex items-center gap-2-5 text-left" style="background:#fff;cursor:pointer;">
+            <div class="avatar" style="background:${u.role === 'admin' ? '#4f46e5' : '#0d9488'};">
+              ${escapeHtml(u.name.charAt(0).toUpperCase())}
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold truncate">${escapeHtml(u.name)}</div>
+              <div class="text-xxs font-bold uppercase ${u.role === 'admin' ? 'text-indigo' : 'text-teal'}">${u.role} • ${u.mobile}</div>
+            </div>
+          </button>
+        `).join('');
+      }
+
+      function startOtpFlow(mobile) {
+        const clean = String(mobile || '').replace(/\D/g, '').slice(-10);
+        const user = state.users.find(u => u.mobile === clean && u.active);
+        if (!user) {
+          showToast('No active user found for this mobile number', 'error');
+          return;
+        }
+        pendingLoginUser = user;
+        generatedOtp = String(Math.floor(1000 + Math.random() * 9000));
+        document.getElementById('otp-user-label').textContent = `${user.name} (${user.role.toUpperCase()})`;
+        document.getElementById('otp-mobile-label').textContent = `+91 ${user.mobile}`;
+        document.getElementById('login-step-1').classList.add('hidden');
+        document.getElementById('login-step-2').classList.remove('hidden');
+        document.getElementById('login-otp-input').value = '';
+        document.getElementById('login-otp-input').focus();
+
+        const banner = document.getElementById('otp-banner');
+        document.getElementById('otp-banner-text').textContent = `Vijaya POS OTP for ${user.name}: ${generatedOtp}`;
+        banner.classList.remove('hidden');
+      }
+
+      function verifyOtp() {
+        const entered = document.getElementById('login-otp-input').value.trim();
+        if (!pendingLoginUser || entered !== generatedOtp) {
+          showToast('Invalid OTP. Please check the OTP banner.', 'error');
+          return;
+        }
+        state.activeUserId = pendingLoginUser.id;
+        document.getElementById('otp-banner').classList.add('hidden');
+        addHistory({
+          type: 'auth',
+          title: 'OTP Login Verified',
+          party: pendingLoginUser.name,
+          amount: 0,
+          notes: `Role: ${pendingLoginUser.role.toUpperCase()} (+91 ${pendingLoginUser.mobile})`
+        });
+        saveState();
+        enterApp();
+      }
+
+      function enterApp() {
+        const user = getActiveUser();
+        if (!user) {
+          document.getElementById('login-screen').classList.remove('hidden');
+          document.getElementById('app-shell').classList.add('hidden');
+          renderLoginUsers();
+          return;
+        }
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('app-shell').classList.remove('hidden');
+
+        document.getElementById('active-user-avatar').textContent = user.name.charAt(0).toUpperCase();
+        document.getElementById('active-user-name').textContent = user.name;
+        const roleEl = document.getElementById('active-user-role');
+        roleEl.textContent = user.role;
+        roleEl.className = `text-xxs font-bold uppercase ${user.role === 'admin' ? 'text-indigo' : 'text-teal'}`;
+
+        const isAdmin = user.role === 'admin';
+        document.getElementById('nav-users-desktop').classList.toggle('hidden', !isAdmin);
+        document.getElementById('nav-users-mobile').classList.toggle('hidden', !isAdmin);
+
+        switchTab('dashboard');
+        renderAll();
+      }
+
+      // ==================== TAB NAVIGATION ====================
+      function switchTab(tabId) {
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        const target = document.getElementById('tab-' + tabId);
+        if (target) target.classList.remove('hidden');
+
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tabId);
+        });
+        document.querySelectorAll('.mob-tab').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tabId);
+        });
+        if (tabId === 'dashboard') updateChart();
+      }
+
+      // ==================== CALCULATIONS ====================
+      function computeMetrics() {
+        const shiftStart = state.register.openedAt ? new Date(state.register.openedAt).getTime() : 0;
+        let totalSales = 0, salesCount = 0;
+        let totalPurchases = 0, purCount = 0;
+        let upiRx = 0, upiRxCount = 0;
+        let upiPay = 0, upiPayCount = 0;
+        let regCashSales = 0, regCashIn = 0, regCashPurchases = 0, regCashOut = 0;
+
+        state.history.forEach(h => {
+          const t = new Date(h.timestamp).getTime();
+          const inShift = t >= shiftStart;
+
+          if (h.type === 'sale') {
+            totalSales += h.amount;
+            salesCount++;
+            if (inShift) regCashSales += (h.cashPart || 0);
+            if (h.upiPart > 0) {
+              upiRx += h.upiPart;
+              upiRxCount++;
+            }
+          } else if (h.type === 'purchase') {
+            totalPurchases += h.amount;
+            purCount++;
+            if (h.payMode === 'cash' && inShift) regCashPurchases += h.amount;
+            if (h.payMode === 'upi') {
+              upiPay += h.amount;
+              upiPayCount++;
+            }
+          } else if (h.type === 'upi_rx') {
+            upiRx += h.amount;
+            upiRxCount++;
+          } else if (h.type === 'upi_pay') {
+            upiPay += h.amount;
+            upiPayCount++;
+          } else if (h.type === 'cash_in' && inShift) {
+            regCashIn += h.amount;
+          } else if (h.type === 'cash_out' && inShift) {
+            regCashOut += h.amount;
+          }
+        });
+
+        const expectedCash = (state.register.openingFloat || 0) + regCashSales + regCashIn - regCashPurchases - regCashOut;
+
+        return {
+          totalSales, salesCount,
+          totalPurchases, purCount,
+          upiRx, upiRxCount,
+          upiPay, upiPayCount,
+          regCashSales, regCashIn, regCashPurchases, regCashOut, expectedCash
+        };
+      }
+
+      function renderAll() {
+        renderDashboard();
+        renderSaleCatalog();
+        renderSaleCart();
+        renderPurchaseForm();
+        renderRegister();
+        renderUpiSection();
+        renderHistory();
+        renderUsers();
+      }
+
+      // ==================== DASHBOARD + OFFLINE CANVAS CHART ====================
+      function renderDashboard() {
+        const m = computeMetrics();
+        document.getElementById('kpi-sales').textContent = formatINR(m.totalSales);
+        document.getElementById('kpi-sales-count').textContent = `${m.salesCount} bills`;
+        document.getElementById('kpi-purchases').textContent = formatINR(m.totalPurchases);
+        document.getElementById('kpi-purchases-count').textContent = `${m.purCount} entries`;
+        document.getElementById('kpi-cash').textContent = formatINR(m.expectedCash);
+        document.getElementById('kpi-upi-rx').textContent = formatINR(m.upiRx);
+        document.getElementById('kpi-upi-rx-count').textContent = `${m.upiRxCount} receipts`;
+        document.getElementById('kpi-upi-pay').textContent = formatINR(m.upiPay);
+        document.getElementById('kpi-upi-pay-count').textContent = `${m.upiPayCount} payouts`;
+
+        const shiftBadge = document.getElementById('header-shift-badge');
+        if (state.register.isOpen) {
+          shiftBadge.textContent = 'Shift Open';
+          shiftBadge.className = 'badge b-emerald hidden sm-inline-flex';
+        } else {
+          shiftBadge.textContent = 'Shift Closed';
+          shiftBadge.className = 'badge b-rose hidden sm-inline-flex';
+        }
+
+        const presets = state.products.filter(p => p.quick);
+        document.getElementById('dashboard-quick-presets').innerHTML = presets.map(p => `
+          <button type="button" data-quick-preset="${p.id}" class="btn btn-glass">
+            <span>+ ${escapeHtml(p.name)}</span>
+            <span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;">${formatINR(p.price)}</span>
+          </button>
+        `).join('');
+
+        const recent = state.history.slice(0, 6);
+        const recentEl = document.getElementById('dashboard-recent-list');
+        if (recent.length === 0) {
+          recentEl.innerHTML = `<p class="text-xs text-muted text-center" style="padding:32px 0;">No transactions yet. Use Quick Add above to start!</p>`;
+        } else {
+          recentEl.innerHTML = recent.map(h => {
+            const badge = getTypeBadge(h.type);
+            return `
+              <div class="sub-box flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1-5">
+                    <span class="badge ${badge.cls}">${badge.label}</span>
+                    <span class="text-xs font-bold truncate">${escapeHtml(h.title)}</span>
+                  </div>
+                  <div class="text-xxs text-muted truncate" style="margin-top:2px;">${escapeHtml(h.party || h.userName)} • ${formatTime(h.timestamp)}</div>
+                </div>
+                <span class="text-xs font-extrabold ${badge.amtCls} shrink-0">${h.amount ? formatINR(h.amount) : '—'}</span>
+              </div>
+            `;
+          }).join('');
+        }
+        updateChart();
+      }
+
+      function updateChart() {
+        const canvas = document.getElementById('dashboard-chart');
+        if (!canvas) return;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = Math.max(300, Math.floor(rect.width || 560));
+        const h = 240;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const m = computeMetrics();
+        const items = [
+          { label: 'Sales', val: Math.max(0, m.totalSales), color: '#10b981' },
+          { label: 'Purchases', val: Math.max(0, m.totalPurchases), color: '#f59e0b' },
+          { label: 'Cash Drawer', val: Math.max(0, m.expectedCash), color: '#6366f1' },
+          { label: 'UPI Rx', val: Math.max(0, m.upiRx), color: '#14b8a6' },
+          { label: 'UPI Paid', val: Math.max(0, m.upiPay), color: '#f43f5e' }
+        ];
+        const maxVal = Math.max(100, ...items.map(i => i.val));
+        const padL = 16, padR = 16, padT = 26, padB = 34;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        const slotW = plotW / items.length;
+        const barW = Math.min(54, slotW * 0.56);
+
+        // Grid lines
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.lineWidth = 1;
+        for (let g = 0; g <= 3; g++) {
+          const y = padT + (plotH * g) / 3;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(w - padR, y);
+          ctx.stroke();
+        }
+
+        items.forEach((it, idx) => {
+          const cx = padL + slotW * idx + slotW / 2;
+          const bh = Math.max(4, (it.val / maxVal) * plotH);
+          const x = cx - barW / 2;
+          const y = padT + plotH - bh;
+
+          ctx.fillStyle = it.color;
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(x, y, barW, bh, [8, 8, 0, 0]);
+          } else {
+            ctx.rect(x, y, barW, bh);
+          }
+          ctx.fill();
+
+          ctx.fillStyle = '#334155';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(formatINR(it.val), cx, y - 6);
+
+          ctx.fillStyle = '#64748b';
+          ctx.font = '600 11px system-ui, sans-serif';
+          ctx.fillText(it.label, cx, h - 10);
+        });
+      }
+
+      // ==================== SALE POS ====================
+      function renderSaleCatalog() {
+        const cats = ['All', ...new Set(state.products.map(p => p.category))];
+        document.getElementById('sale-category-pills').innerHTML = cats.map(c => `
+          <button type="button" data-sale-cat="${escapeHtml(c)}" class="btn ${saleCategory === c ? 'btn-primary' : 'btn-outline'}" style="white-space:nowrap;padding:6px 12px;">${escapeHtml(c)}</button>
+        `).join('');
+
+        const q = document.getElementById('sale-search').value.trim().toLowerCase();
+        const filtered = state.products.filter(p => {
+          const matchCat = saleCategory === 'All' || p.category === saleCategory;
+          const matchQ = !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+
+        document.getElementById('sale-product-grid').innerHTML = filtered.map(p => `
+          <button type="button" data-add-cart="${p.id}" class="prod-card">
+            <div>
+              <div class="flex items-center justify-between gap-1" style="margin-bottom:4px;">
+                <span class="badge b-indigo">${escapeHtml(p.category)}</span>
+                <span class="text-xxs font-bold ${p.stock <= 10 ? 'text-rose' : 'text-muted'}">Stock: ${p.stock}</span>
+              </div>
+              <div class="text-xs font-bold">${escapeHtml(p.name)}</div>
+            </div>
+            <div class="flex items-center justify-between" style="padding-top:4px;">
+              <span class="text-sm font-extrabold text-emerald">${formatINR(p.price)}</span>
+              <span class="avatar" style="width:26px;height:26px;border-radius:8px;background:#4f46e5;">+</span>
+            </div>
+          </button>
+        `).join('');
+
+        document.getElementById('sale-next-bill-no').textContent = `Bill #VA-2026-${String(state.billCounter).padStart(3, '0')}`;
+        const upiSel = document.getElementById('sale-upi-select');
+        upiSel.innerHTML = state.upiAccounts.filter(a => a.active).map(a => `<option value="${a.id}">${escapeHtml(a.label)} (${escapeHtml(a.vpa)})</option>`).join('');
+      }
+
+      function addToCart(productId) {
+        const p = state.products.find(x => x.id === productId);
+        if (!p) return;
+        const existing = cart.find(c => c.id === productId);
+        if (existing) existing.qty++;
+        else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
+        renderSaleCart();
+      }
+
+      function renderSaleCart() {
+        const box = document.getElementById('sale-cart-items');
+        if (cart.length === 0) {
+          box.innerHTML = `<div class="text-xs text-muted text-center" style="padding:24px;border:1px dashed #cbd5e1;border-radius:12px;">Tap any product on the left to add to bill</div>`;
+        } else {
+          box.innerHTML = cart.map(item => `
+            <div class="sub-box flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold truncate">${escapeHtml(item.name)}</div>
+                <div class="text-xxs text-muted">${formatINR(item.price)} × ${item.qty} = <strong>${formatINR(item.price * item.qty)}</strong></div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-cart-dec="${item.id}" class="btn btn-outline" style="padding:4px 9px;">-</button>
+                <span class="text-xs font-extrabold" style="width:22px;text-align:center;">${item.qty}</span>
+                <button type="button" data-cart-inc="${item.id}" class="btn btn-outline" style="padding:4px 9px;">+</button>
+                <button type="button" data-cart-del="${item.id}" class="btn btn-soft-rose" style="padding:4px 8px;">✕</button>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
+        const discount = Math.max(0, Number(document.getElementById('sale-discount').value) || 0);
+        const grand = Math.max(0, subtotal - discount);
+
+        document.getElementById('sale-subtotal').textContent = formatINR(subtotal);
+        document.getElementById('sale-grand-total').textContent = formatINR(grand);
+        document.getElementById('sale-total-words').textContent = numberToIndianWords(grand);
+
+        document.querySelectorAll('.sale-pay-btn').forEach(btn => {
+          const active = btn.dataset.payMode === salePayMode;
+          btn.className = `sale-pay-btn btn ${active ? 'btn-primary' : 'btn-outline'}`;
+        });
+        document.getElementById('sale-upi-box').classList.toggle('hidden', salePayMode !== 'upi' && salePayMode !== 'split');
+        document.getElementById('sale-split-inputs').classList.toggle('hidden', salePayMode !== 'split');
+        if (salePayMode === 'split') {
+          const cInput = document.getElementById('sale-split-cash');
+          const uInput = document.getElementById('sale-split-upi');
+          if ((Number(cInput.value) || 0) === 0 && (Number(uInput.value) || 0) === 0 && grand > 0) {
+            cInput.value = Math.floor(grand / 2);
+            uInput.value = grand - Math.floor(grand / 2);
+          }
+        }
+      }
+
+      function completeSale() {
+        if (cart.length === 0) return showToast('Add at least one item to the bill', 'warning');
+        const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
+        const discount = Math.max(0, Number(document.getElementById('sale-discount').value) || 0);
+        const grand = Math.max(0, subtotal - discount);
+
+        let cashPart = 0, upiPart = 0, creditPart = 0, upiAccountId = null, upiLabel = '';
+        if (salePayMode === 'cash') cashPart = grand;
+        else if (salePayMode === 'upi') {
+          upiPart = grand;
+          upiAccountId = document.getElementById('sale-upi-select').value;
+        } else if (salePayMode === 'split') {
+          cashPart = Math.max(0, Number(document.getElementById('sale-split-cash').value) || 0);
+          upiPart = Math.max(0, Number(document.getElementById('sale-split-upi').value) || 0);
+          if (Math.abs((cashPart + upiPart) - grand) > 1) {
+            return showToast(`Split total (${formatINR(cashPart + upiPart)}) must match Grand Total (${formatINR(grand)})`, 'error');
+          }
+          upiAccountId = document.getElementById('sale-upi-select').value;
+        } else {
+          creditPart = grand;
+        }
+
+        if (upiAccountId) {
+          const acc = state.upiAccounts.find(a => a.id === upiAccountId);
+          upiLabel = acc ? acc.label : '';
+        }
+
+        cart.forEach(item => {
+          const prod = state.products.find(p => p.id === item.id);
+          if (prod) prod.stock = Math.max(0, prod.stock - item.qty);
+        });
+
+        const billNo = `VA-2026-${String(state.billCounter).padStart(3, '0')}`;
+        state.billCounter++;
+
+        const customer = document.getElementById('sale-customer-name').value.trim() || 'Walk-in Customer';
+        const phone = document.getElementById('sale-customer-phone').value.trim();
+        const emptyCans = Number(document.getElementById('sale-empty-cans').value) || 0;
+
+        addHistory({
+          type: 'sale', billNo, title: `Sale ${billNo}`, party: customer, phone,
+          items: JSON.parse(JSON.stringify(cart)), subtotal, discount, amount: grand,
+          emptyCans, payMode: salePayMode, cashPart, upiPart, creditPart, upiAccountId, upiLabel
+        });
+
+        cart = [];
+        document.getElementById('sale-customer-name').value = '';
+        document.getElementById('sale-customer-phone').value = '';
+        document.getElementById('sale-discount').value = '0';
+        document.getElementById('sale-empty-cans').value = '0';
+        document.getElementById('sale-split-cash').value = '0';
+        document.getElementById('sale-split-upi').value = '0';
+
+        renderAll();
+        showToast(`Bill ${billNo} saved (${formatINR(grand)})`, 'success');
+        openReceiptModal(state.history[0]);
+      }
+
+      // ==================== PURCHASE ====================
+      function renderPurchaseForm() {
+        const sel = document.getElementById('pur-item-select');
+        sel.innerHTML = state.products.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (Stock: ${p.stock})</option>`).join('');
+        if (state.products.length > 0 && Number(document.getElementById('pur-item-cost').value) === 0) {
+          document.getElementById('pur-item-cost').value = state.products[0].cost;
+        }
+        const upiSel = document.getElementById('pur-upi-select');
+        upiSel.innerHTML = state.upiAccounts.filter(a => a.active).map(a => `<option value="${a.id}">${escapeHtml(a.label)} (${escapeHtml(a.vpa)})</option>`).join('');
+        document.getElementById('pur-upi-wrap').classList.toggle('hidden', document.getElementById('pur-pay-mode').value !== 'upi');
+
+        const list = document.getElementById('pur-lines-list');
+        if (purchaseLines.length === 0) {
+          list.innerHTML = `<div class="text-xs text-muted text-center" style="padding:16px;border:1px dashed #cbd5e1;border-radius:12px;">No items added to purchase bill yet</div>`;
+        } else {
+          list.innerHTML = purchaseLines.map((l, idx) => `
+            <div class="sub-box flex items-center justify-between gap-2" style="background:#fffbeb;border-color:#fde68a;">
+              <div>
+                <div class="text-xs font-bold">${escapeHtml(l.name)}</div>
+                <div class="text-xxs text-muted">${l.qty} × ${formatINR(l.cost)} = <strong>${formatINR(l.qty * l.cost)}</strong></div>
+              </div>
+              <button type="button" data-pur-del="${idx}" class="btn btn-soft-rose" style="padding:4px 8px;">✕</button>
+            </div>
+          `).join('');
+        }
+        const total = purchaseLines.reduce((s, l) => s + l.qty * l.cost, 0);
+        document.getElementById('pur-total-display').textContent = formatINR(total);
+
+        document.getElementById('inv-total-items').textContent = `${state.products.length} items`;
+        document.getElementById('purchase-stock-list').innerHTML = state.products.map(p => `
+          <div class="sub-box flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold truncate">${escapeHtml(p.name)}</div>
+              <div class="text-xxs text-muted">Cost: ${formatINR(p.cost)} • Sell: ${formatINR(p.price)}</div>
+            </div>
+            <span class="badge ${p.stock <= 10 ? 'b-rose' : 'b-emerald'}">${p.stock} in stock</span>
+          </div>
+        `).join('');
+      }
+
+      function savePurchase() {
+        if (purchaseLines.length === 0) return showToast('Add at least one item to purchase', 'warning');
+        const supplier = document.getElementById('pur-supplier').value.trim() || 'Wholesale Supplier';
+        const inv = document.getElementById('pur-invoice').value.trim() || ('PUR-' + Date.now().toString().slice(-4));
+        const payMode = document.getElementById('pur-pay-mode').value;
+        const upiAccountId = payMode === 'upi' ? document.getElementById('pur-upi-select').value : null;
+        const upiAcc = upiAccountId ? state.upiAccounts.find(a => a.id === upiAccountId) : null;
+
+        let total = 0;
+        purchaseLines.forEach(l => {
+          total += l.qty * l.cost;
+          const prod = state.products.find(p => p.id === l.id);
+          if (prod) { prod.stock += l.qty; prod.cost = l.cost; }
+        });
+
+        addHistory({
+          type: 'purchase', billNo: inv, title: `Purchase ${inv}`, party: supplier,
+          items: JSON.parse(JSON.stringify(purchaseLines)), amount: total,
+          payMode, upiAccountId, upiLabel: upiAcc ? upiAcc.label : ''
+        });
+
+        purchaseLines = [];
+        document.getElementById('pur-supplier').value = '';
+        document.getElementById('pur-invoice').value = '';
+        renderAll();
+        showToast(`Purchase saved & stock updated (${formatINR(total)})`, 'success');
+      }
+
+      // ==================== CASH REGISTER ====================
+      const DENOMS = [500, 200, 100, 50, 20, 10, 5, 2, 1];
+
+      function renderRegister() {
+        const m = computeMetrics();
+        const pill = document.getElementById('reg-status-pill');
+        pill.textContent = state.register.isOpen ? 'SHIFT OPEN' : 'SHIFT CLOSED';
+        pill.className = `badge ${state.register.isOpen ? 'b-emerald' : 'b-rose'}`;
+
+        document.getElementById('reg-open-shift-btn').classList.toggle('hidden', state.register.isOpen);
+        document.getElementById('reg-close-shift-btn').classList.toggle('hidden', !state.register.isOpen);
+
+        document.getElementById('reg-opening').textContent = formatINR(state.register.openingFloat);
+        document.getElementById('reg-cash-sales').textContent = formatINR(m.regCashSales);
+        document.getElementById('reg-cash-in').textContent = formatINR(m.regCashIn);
+        document.getElementById('reg-cash-purchases').textContent = formatINR(m.regCashPurchases);
+        document.getElementById('reg-cash-out').textContent = formatINR(m.regCashOut);
+        document.getElementById('reg-expected').textContent = formatINR(m.expectedCash);
+
+        document.getElementById('denom-grid').innerHTML = DENOMS.map(d => {
+          const cnt = state.register.denoms[d] || 0;
+          return `
+            <div class="sub-box flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold">₹${d} ×</span>
+              <input type="number" min="0" data-denom="${d}" value="${cnt}" class="input text-center" style="width:60px;padding:6px;" />
+              <span class="text-xs font-bold text-indigo" style="min-width:52px;text-align:right;">${formatINR(d * cnt)}</span>
+            </div>
+          `;
+        }).join('');
+        updateDenomTotals();
+      }
+
+      function updateDenomTotals() {
+        const m = computeMetrics();
+        const counted = DENOMS.reduce((s, d) => s + d * (Number(state.register.denoms[d]) || 0), 0);
+        const diff = counted - m.expectedCash;
+        document.getElementById('reg-counted-total').textContent = formatINR(counted);
+        document.getElementById('reg-counted-words').textContent = numberToIndianWords(counted);
+        const diffEl = document.getElementById('reg-diff-display');
+        if (diff === 0) {
+          diffEl.textContent = '₹0 (Tallied ✓)';
+          diffEl.style.color = '#34d399';
+        } else if (diff > 0) {
+          diffEl.textContent = `+${formatINR(diff)} (Excess)`;
+          diffEl.style.color = '#fcd34d';
+        } else {
+          diffEl.textContent = `${formatINR(diff)} (Short)`;
+          diffEl.style.color = '#fb7185';
+        }
+      }
+
+      function buildRegisterTallyText() {
+        const m = computeMetrics();
+        const counted = DENOMS.reduce((s, d) => s + d * (Number(state.register.denoms[d]) || 0), 0);
+        const diff = counted - m.expectedCash;
+        return [
+          `*Vijaya Agencies — Cash Register Tally*`,
+          `Date: ${new Date().toLocaleString('en-IN')}`,
+          `Opening Float: ${formatINR(state.register.openingFloat)}`,
+          `+ Cash Sales: ${formatINR(m.regCashSales)}`,
+          `+ Cash In: ${formatINR(m.regCashIn)}`,
+          `- Cash Purchases: ${formatINR(m.regCashPurchases)}`,
+          `- Cash Out: ${formatINR(m.regCashOut)}`,
+          `*Expected Cash:* ${formatINR(m.expectedCash)}`,
+          `*Counted Cash:* ${formatINR(counted)}`,
+          `*Difference:* ${formatINR(diff)}`
+        ].join('\n');
+      }
+
+      // ==================== MULTI-UPI ====================
+      function renderUpiSection() {
+        const stats = {};
+        state.upiAccounts.forEach(a => { stats[a.id] = { rx: 0, pay: 0 }; });
+        state.history.forEach(h => {
+          if (h.type === 'sale' && h.upiPart > 0 && stats[h.upiAccountId]) stats[h.upiAccountId].rx += h.upiPart;
+          else if (h.type === 'upi_rx' && stats[h.upiAccountId]) stats[h.upiAccountId].rx += h.amount;
+          else if ((h.type === 'upi_pay' || (h.type === 'purchase' && h.payMode === 'upi')) && stats[h.upiAccountId]) stats[h.upiAccountId].pay += h.amount;
+        });
+
+        document.getElementById('upi-accounts-grid').innerHTML = state.upiAccounts.map(a => {
+          const st = stats[a.id] || { rx: 0, pay: 0 };
+          return `
+            <div class="card space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="badge b-indigo">${escapeHtml(a.bank)}</span>
+                  <h3 class="text-sm font-extrabold truncate" style="margin:6px 0 2px;">${escapeHtml(a.label)}</h3>
+                  <div class="text-xs font-mono text-muted truncate">${escapeHtml(a.vpa)}</div>
+                </div>
+                <button type="button" data-show-upi-qr="${a.id}" class="btn btn-soft-teal" style="padding:6px 10px;">QR</button>
+              </div>
+              <div class="grid grid-3 gap-2 text-center" style="border-top:1px solid #f1f5f9;padding-top:10px;">
+                <div class="sub-box" style="background:#ecfdf5;border-color:#a7f3d0;padding:8px;">
+                  <div class="text-xxs font-bold text-emerald">Received</div>
+                  <div class="text-xs font-extrabold text-emerald">${formatINR(st.rx)}</div>
+                </div>
+                <div class="sub-box" style="background:#fff1f2;border-color:#fecdd3;padding:8px;">
+                  <div class="text-xxs font-bold text-rose">Paid</div>
+                  <div class="text-xs font-extrabold text-rose">${formatINR(st.pay)}</div>
+                </div>
+                <div class="sub-box" style="padding:8px;">
+                  <div class="text-xxs font-bold text-muted">Net</div>
+                  <div class="text-xs font-extrabold">${formatINR(st.rx - st.pay)}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const fAcc = document.getElementById('upi-filter-account');
+        const curVal = fAcc.value;
+        fAcc.innerHTML = `<option value="all">All UPI IDs</option>` + state.upiAccounts.map(a => `<option value="${a.id}">${escapeHtml(a.label)}</option>`).join('');
+        fAcc.value = curVal || 'all';
+
+        const fDir = document.getElementById('upi-filter-dir').value;
+        const rows = state.history.filter(h => {
+          const isUpi = h.type === 'upi_rx' || h.type === 'upi_pay' || (h.type === 'sale' && h.upiPart > 0) || (h.type === 'purchase' && h.payMode === 'upi');
+          if (!isUpi) return false;
+          if (fAcc.value !== 'all' && h.upiAccountId !== fAcc.value) return false;
+          if (fDir === 'upi_rx' && !(h.type === 'upi_rx' || (h.type === 'sale' && h.upiPart > 0))) return false;
+          if (fDir === 'upi_pay' && !(h.type === 'upi_pay' || (h.type === 'purchase' && h.payMode === 'upi'))) return false;
+          return true;
+        });
+
+        const ledger = document.getElementById('upi-ledger-list');
+        if (rows.length === 0) {
+          ledger.innerHTML = `<p class="text-xs text-muted text-center" style="padding:24px 0;">No UPI transactions match this filter.</p>`;
+        } else {
+          ledger.innerHTML = rows.map(h => {
+            const isRx = h.type === 'upi_rx' || h.type === 'sale';
+            const amt = h.type === 'sale' ? h.upiPart : h.amount;
+            return `
+              <div class="sub-box flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1-5">
+                    <span class="badge ${isRx ? 'b-emerald' : 'b-rose'}">${isRx ? 'RECEIVED' : 'PAID'}</span>
+                    <span class="text-xs font-bold truncate">${escapeHtml(h.party || h.title)}</span>
+                  </div>
+                  <div class="text-xxs text-muted" style="margin-top:2px;">${escapeHtml(h.upiLabel || 'UPI')} • ${h.utr ? 'UTR: ' + escapeHtml(h.utr) + ' • ' : ''}${formatTime(h.timestamp)}</div>
+                </div>
+                <span class="text-sm font-extrabold ${isRx ? 'text-emerald' : 'text-rose'} shrink-0">${isRx ? '+' : '-'}${formatINR(amt)}</span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // ==================== HISTORY & USERS ====================
+      function getTypeBadge(type) {
+        const map = {
+          sale: { label: 'SALE', cls: 'b-emerald', amtCls: 'text-emerald' },
+          purchase: { label: 'PURCHASE', cls: 'b-amber', amtCls: 'text-amber' },
+          upi_rx: { label: 'UPI RX', cls: 'b-teal', amtCls: 'text-teal' },
+          upi_pay: { label: 'UPI PAY', cls: 'b-rose', amtCls: 'text-rose' },
+          cash_in: { label: 'CASH IN', cls: 'b-indigo', amtCls: 'text-indigo' },
+          cash_out: { label: 'CASH OUT', cls: 'b-rose', amtCls: 'text-rose' },
+          shift_close: { label: 'SHIFT TALLY', cls: 'b-slate', amtCls: '' },
+          auth: { label: 'OTP LOGIN', cls: 'b-violet', amtCls: 'text-muted' }
+        };
+        return map[type] || { label: type.toUpperCase(), cls: 'b-slate', amtCls: '' };
+      }
+
+      function renderHistory() {
+        const uFilter = document.getElementById('hist-user-filter');
+        const curU = uFilter.value;
+        uFilter.innerHTML = `<option value="all">All Users</option>` + state.users.map(u => `<option value="${u.id}">${escapeHtml(u.name)}</option>`).join('');
+        uFilter.value = curU || 'all';
+
+        const q = document.getElementById('hist-search').value.trim().toLowerCase();
+        const t = document.getElementById('hist-type-filter').value;
+        const u = uFilter.value;
+
+        const filtered = state.history.filter(h => {
+          if (t !== 'all' && h.type !== t) return false;
+          if (u !== 'all' && h.userId !== u) return false;
+          if (q && !`${h.title} ${h.party} ${h.billNo} ${h.utr} ${h.notes} ${h.userName}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const isAdmin = getActiveUser()?.role === 'admin';
+        const list = document.getElementById('history-list');
+        if (filtered.length === 0) {
+          list.innerHTML = `<div class="card text-center text-xs text-muted" style="padding:32px;">No matching history records found.</div>`;
+          return;
+        }
+        list.innerHTML = filtered.map(h => {
+          const b = getTypeBadge(h.type);
+          return `
+            <div class="card flex flex-col sm-flex-row sm-items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="badge ${b.cls}">${b.label}</span>
+                  <span class="text-sm font-extrabold">${escapeHtml(h.title)}</span>
+                  ${h.party ? `<span class="text-xs text-muted font-semibold">• ${escapeHtml(h.party)}</span>` : ''}
+                </div>
+                <div class="text-xxs text-muted" style="margin-top:4px;">By ${escapeHtml(h.userName)} • ${formatTime(h.timestamp)} ${h.notes ? '• ' + escapeHtml(h.notes) : ''}</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-sm font-extrabold ${b.amtCls}" style="margin-right:6px;">${h.amount ? formatINR(h.amount) : '—'}</span>
+                ${h.type === 'sale' ? `<button type="button" data-view-receipt="${h.id}" class="btn btn-soft-indigo">Receipt</button>` : ''}
+                ${isAdmin ? `<button type="button" data-del-hist="${h.id}" class="btn btn-soft-rose" style="padding:6px 10px;">✕</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderUsers() {
+        document.getElementById('users-grid').innerHTML = state.users.map(u => `
+          <div class="card space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="avatar" style="width:40px;height:40px;background:${u.role === 'admin' ? '#4f46e5' : '#0d9488'};">${escapeHtml(u.name.charAt(0).toUpperCase())}</div>
+                <div>
+                  <div class="text-sm font-extrabold">${escapeHtml(u.name)}</div>
+                  <div class="text-xs text-muted">+91 ${escapeHtml(u.mobile)}</div>
+                </div>
+              </div>
+              <span class="badge ${u.role === 'admin' ? 'b-indigo' : 'b-teal'} uppercase">${u.role}</span>
+            </div>
+            <div class="flex items-center justify-between" style="border-top:1px solid #f1f5f9;padding-top:10px;">
+              <span class="text-xs font-bold ${u.active ? 'text-emerald' : 'text-rose'}">${u.active ? 'Active OTP Login' : 'Disabled'}</span>
+              ${u.id !== state.activeUserId ? `<button type="button" data-toggle-user="${u.id}" class="btn btn-outline" style="padding:4px 12px;">${u.active ? 'Disable' : 'Enable'}</button>` : '<span class="text-xxs font-bold text-indigo">Current User</span>'}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // ==================== MODALS ====================
+      function openModal(title, html) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = html;
+        document.getElementById('modal-overlay').classList.remove('hidden');
+      }
+
+      function closeModal() {
+        document.getElementById('modal-overlay').classList.add('hidden');
+      }
+
+      function openReceiptModal(rec) {
+        const itemsText = (rec.items || []).map(i => `• ${i.name} × ${i.qty} = ${formatINR(i.price * i.qty)}`).join('\n');
+        const waText = [
+          `*VIJAYA AGENCIES (విజయ ఏజెన్సీస్)*`,
+          `Opp. IBCM Church, Nagarampalem, Guntur`,
+          `Phone: 9396339996`,
+          `------------------------`,
+          `Bill No: ${rec.billNo}`,
+          `Customer: ${rec.party}`,
+          `Date: ${formatTime(rec.timestamp)}`,
+          itemsText,
+          rec.discount ? `Discount: -${formatINR(rec.discount)}` : '',
+          `*Grand Total: ${formatINR(rec.amount)}*`,
+          `(${numberToIndianWords(rec.amount)})`,
+          rec.emptyCans ? `Empty 20L Cans Returned: ${rec.emptyCans}` : '',
+          `Payment: ${rec.payMode.toUpperCase()}${rec.upiLabel ? ' (' + rec.upiLabel + ')' : ''}`,
+          `Thank you for your business!`
+        ].filter(Boolean).join('\n');
+
+        openModal(`Receipt — ${rec.billNo}`, `
+          <div class="sub-box space-y-2 text-xs">
+            <div class="text-center" style="border-bottom:1px solid #e2e8f0;padding-bottom:8px;">
+              <div class="font-extrabold text-sm">VIJAYA AGENCIES</div>
+              <div class="text-muted">Nagarampalem, Guntur • Ph: 9396339996</div>
+            </div>
+            <div class="flex justify-between"><span>Bill: <strong>${escapeHtml(rec.billNo)}</strong></span><span>${formatTime(rec.timestamp)}</span></div>
+            <div>Customer: <strong>${escapeHtml(rec.party)}</strong></div>
+            <div style="border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;padding:8px 0;" class="space-y-1">
+              ${(rec.items || []).map(i => `<div class="flex justify-between"><span>${escapeHtml(i.name)} × ${i.qty}</span><strong>${formatINR(i.price * i.qty)}</strong></div>`).join('')}
+            </div>
+            <div class="flex justify-between text-sm font-extrabold text-emerald"><span>Grand Total</span><span>${formatINR(rec.amount)}</span></div>
+            ${rec.emptyCans ? `<div class="text-indigo font-bold">Empty 20L Cans Returned: ${rec.emptyCans}</div>` : ''}
+          </div>
+          <div class="grid grid-3 gap-2">
+            <button type="button" id="rcp-wa" class="btn btn-emerald">WhatsApp</button>
+            <button type="button" id="rcp-wab" class="btn btn-teal">WA Business</button>
+            <button type="button" id="rcp-copy" class="btn btn-outline">Copy Text</button>
+          </div>
+        `);
+        document.getElementById('rcp-wa').onclick = () => shareWhatsApp(waText, false);
+        document.getElementById('rcp-wab').onclick = () => shareWhatsApp(waText, true);
+        document.getElementById('rcp-copy').onclick = () => copyText(waText);
+      }
+
+      function openUpiQrModal(accountId, amount = 0) {
+        const acc = state.upiAccounts.find(a => a.id === accountId) || state.upiAccounts[0];
+        if (!acc) return;
+        const upiUri = `upi://pay?pa=${encodeURIComponent(acc.vpa)}&pn=${encodeURIComponent('Vijaya Agencies')}&cu=INR${amount > 0 ? '&am=' + amount : ''}`;
+        openModal(`UPI QR — ${acc.label}`, `
+          <div class="text-center space-y-3">
+            <div class="sub-box" style="background:linear-gradient(135deg,#f0fdfa,#eef2ff);border-color:#99f6e4;padding:20px;">
+              <div style="width:150px;height:150px;margin:0 auto;background:#fff;padding:10px;border-radius:14px;border:1px solid #e2e8f0;">
+                <svg viewBox="0 0 100 100" style="width:100%;height:100%;color:#0f172a;" aria-label="UPI QR Pattern">
+                  <rect width="100" height="100" fill="#fff"/>
+                  <rect x="8" y="8" width="24" height="24" fill="none" stroke="currentColor" stroke-width="5"/>
+                  <rect x="15" y="15" width="10" height="10" fill="currentColor"/>
+                  <rect x="68" y="8" width="24" height="24" fill="none" stroke="currentColor" stroke-width="5"/>
+                  <rect x="75" y="15" width="10" height="10" fill="currentColor"/>
+                  <rect x="8" y="68" width="24" height="24" fill="none" stroke="currentColor" stroke-width="5"/>
+                  <rect x="15" y="75" width="10" height="10" fill="currentColor"/>
+                  <rect x="42" y="12" width="6" height="6" fill="currentColor"/><rect x="52" y="12" width="6" height="6" fill="currentColor"/>
+                  <rect x="42" y="24" width="12" height="6" fill="currentColor"/><rect x="40" y="40" width="20" height="20" rx="3" fill="#0d9488"/>
+                  <rect x="12" y="44" width="16" height="6" fill="currentColor"/><rect x="72" y="44" width="16" height="6" fill="currentColor"/>
+                  <rect x="44" y="70" width="8" height="18" fill="currentColor"/><rect x="64" y="68" width="16" height="8" fill="currentColor"/>
+                  <rect x="76" y="82" width="12" height="10" fill="currentColor"/>
+                </svg>
+              </div>
+              <div class="text-sm font-extrabold" style="margin-top:10px;">${escapeHtml(acc.label)}</div>
+              <div class="text-xs font-mono text-teal font-bold">${escapeHtml(acc.vpa)}</div>
+              ${amount > 0 ? `<div class="text-lg font-extrabold text-emerald" style="margin-top:4px;">${formatINR(amount)}</div>` : ''}
+            </div>
+            <div class="flex gap-2">
+              <button type="button" id="qr-copy-vpa" class="btn btn-outline flex-1">Copy UPI ID</button>
+              <button type="button" id="qr-copy-link" class="btn btn-teal flex-1">Copy Pay Link</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('qr-copy-vpa').onclick = () => copyText(acc.vpa);
+        document.getElementById('qr-copy-link').onclick = () => copyText(upiUri);
+      }
+
+      function openCashInOutModal(type) {
+        const isIn = type === 'cash_in';
+        openModal(isIn ? 'Quick Cash In (Add to Drawer)' : 'Quick Cash Out / Expense', `
+          <div class="space-y-3">
+            <div>
+              <label class="label">Amount (₹)</label>
+              <input id="m-cash-amt" type="number" min="1" placeholder="500" class="input" />
+            </div>
+            <div>
+              <label class="label">${isIn ? 'Source / Reason' : 'Paid To / Expense Reason'}</label>
+              <input id="m-cash-party" type="text" placeholder="${isIn ? 'e.g. Change float added' : 'e.g. Auto delivery / Tea / Staff'}" class="input" />
+            </div>
+            <button type="button" id="m-cash-save" class="btn ${isIn ? 'btn-primary' : 'btn-rose'} btn-lg w-full">Save Entry</button>
+          </div>
+        `);
+        document.getElementById('m-cash-save').onclick = () => {
+          const amt = Number(document.getElementById('m-cash-amt').value) || 0;
+          const party = document.getElementById('m-cash-party').value.trim() || (isIn ? 'Cash Added' : 'Shop Expense');
+          if (amt <= 0) return showToast('Enter a valid amount', 'error');
+          addHistory({ type, title: isIn ? 'Cash In' : 'Cash Out', party, amount: amt });
+          closeModal();
+          renderAll();
+          showToast(`${isIn ? 'Cash In' : 'Cash Out'} ${formatINR(amt)} recorded`, 'success');
+        };
+      }
+
+      function openUpiTxModal(type) {
+        const isRx = type === 'upi_rx';
+        const accOpts = state.upiAccounts.filter(a => a.active).map(a => `<option value="${a.id}">${escapeHtml(a.label)} (${escapeHtml(a.vpa)})</option>`).join('');
+        openModal(isRx ? 'Record UPI Payment Received' : 'Record UPI Payment Paid', `
+          <div class="space-y-3">
+            <div>
+              <label class="label">${isRx ? 'Received Into UPI ID' : 'Paid From UPI ID'}</label>
+              <select id="m-upi-acc" class="select">${accOpts}</select>
+            </div>
+            <div>
+              <label class="label">Amount (₹)</label>
+              <input id="m-upi-amt" type="number" min="1" placeholder="1000" class="input" />
+            </div>
+            <div>
+              <label class="label">${isRx ? 'Received From (Customer)' : 'Paid To (Supplier / Expense)'}</label>
+              <input id="m-upi-party" type="text" placeholder="Party name" class="input" />
+            </div>
+            <div>
+              <label class="label">UTR / Reference No. (Optional)</label>
+              <input id="m-upi-utr" type="text" placeholder="Last 6 digits or Ref" class="input" />
+            </div>
+            <button type="button" id="m-upi-save" class="btn ${isRx ? 'btn-emerald' : 'btn-rose'} btn-lg w-full">Save UPI Entry</button>
+          </div>
+        `);
+        document.getElementById('m-upi-save').onclick = () => {
+          const accId = document.getElementById('m-upi-acc').value;
+          const acc = state.upiAccounts.find(a => a.id === accId);
+          const amt = Number(document.getElementById('m-upi-amt').value) || 0;
+          const party = document.getElementById('m-upi-party').value.trim() || (isRx ? 'Customer UPI' : 'Supplier UPI');
+          const utr = document.getElementById('m-upi-utr').value.trim();
+          if (amt <= 0) return showToast('Enter a valid amount', 'error');
+          addHistory({ type, title: isRx ? 'UPI Received' : 'UPI Paid', party, amount: amt, upiAccountId: accId, upiLabel: acc ? acc.label : '', utr });
+          closeModal();
+          renderAll();
+          showToast(`${isRx ? 'UPI Received' : 'UPI Paid'} ${formatINR(amt)} saved`, 'success');
+        };
+      }
+
+      function openAddProductModal() {
+        openModal('Quick Add Product to Catalog', `
+          <div class="space-y-3">
+            <div>
+              <label class="label">Product Name</label>
+              <input id="m-prod-name" type="text" placeholder="e.g. Sting 250ml Case (24)" class="input" />
+            </div>
+            <div class="grid grid-2 gap-2-5">
+              <div>
+                <label class="label">Category</label>
+                <input id="m-prod-cat" type="text" value="Cool Drinks" class="input" />
+              </div>
+              <div>
+                <label class="label">Opening Stock</label>
+                <input id="m-prod-stock" type="number" min="0" value="20" class="input" />
+              </div>
+            </div>
+            <div class="grid grid-2 gap-2-5">
+              <div>
+                <label class="label">Sale Price (₹)</label>
+                <input id="m-prod-price" type="number" min="1" placeholder="450" class="input" />
+              </div>
+              <div>
+                <label class="label">Purchase Cost (₹)</label>
+                <input id="m-prod-cost" type="number" min="0" placeholder="400" class="input" />
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-bold">
+              <input id="m-prod-quick" type="checkbox" checked /> Show on Dashboard Quick Sale Presets
+            </label>
+            <button type="button" id="m-prod-save" class="btn btn-primary btn-lg w-full">Add Product</button>
+          </div>
+        `);
+        document.getElementById('m-prod-save').onclick = () => {
+          const name = document.getElementById('m-prod-name').value.trim();
+          const category = document.getElementById('m-prod-cat').value.trim() || 'General';
+          const stock = Number(document.getElementById('m-prod-stock').value) || 0;
+          const price = Number(document.getElementById('m-prod-price').value) || 0;
+          const cost = Number(document.getElementById('m-prod-cost').value) || 0;
+          const quick = document.getElementById('m-prod-quick').checked;
+          if (!name || price <= 0) return showToast('Enter product name and valid sale price', 'error');
+          state.products.push({ id: 'p_' + Date.now(), name, category, price, cost, stock, quick });
+          saveState();
+          closeModal();
+          renderAll();
+          showToast(`${name} added to catalog`, 'success');
+        };
+      }
+
+      // ==================== EVENT LISTENERS ====================
+      document.addEventListener('click', (e) => {
+        const loginChip = e.target.closest('[data-login-uid]');
+        if (loginChip) {
+          const u = state.users.find(x => x.id === loginChip.dataset.loginUid);
+          if (u) startOtpFlow(u.mobile);
+          return;
+        }
+        const tabBtn = e.target.closest('[data-tab]');
+        if (tabBtn) { switchTab(tabBtn.dataset.tab); return; }
+        const jumpBtn = e.target.closest('[data-jump-tab]');
+        if (jumpBtn) { switchTab(jumpBtn.dataset.jumpTab); return; }
+        const presetBtn = e.target.closest('[data-quick-preset]');
+        if (presetBtn) {
+          addToCart(presetBtn.dataset.quickPreset);
+          switchTab('sale');
+          showToast('Added to Sale Bill', 'info');
+          return;
+        }
+        const catBtn = e.target.closest('[data-sale-cat]');
+        if (catBtn) { saleCategory = catBtn.dataset.saleCat; renderSaleCatalog(); return; }
+        const addCartBtn = e.target.closest('[data-add-cart]');
+        if (addCartBtn) { addToCart(addCartBtn.dataset.addCart); return; }
+        const incBtn = e.target.closest('[data-cart-inc]');
+        if (incBtn) {
+          const c = cart.find(x => x.id === incBtn.dataset.cartInc);
+          if (c) { c.qty++; renderSaleCart(); }
+          return;
+        }
+        const decBtn = e.target.closest('[data-cart-dec]');
+        if (decBtn) {
+          const c = cart.find(x => x.id === decBtn.dataset.cartDec);
+          if (c) {
+            c.qty--;
+            if (c.qty <= 0) cart = cart.filter(x => x.id !== c.id);
+            renderSaleCart();
+          }
+          return;
+        }
+        const delCartBtn = e.target.closest('[data-cart-del]');
+        if (delCartBtn) { cart = cart.filter(x => x.id !== delCartBtn.dataset.cartDel); renderSaleCart(); return; }
+        const payModeBtn = e.target.closest('[data-pay-mode]');
+        if (payModeBtn) { salePayMode = payModeBtn.dataset.payMode; renderSaleCart(); return; }
+        const purDelBtn = e.target.closest('[data-pur-del]');
+        if (purDelBtn) { purchaseLines.splice(Number(purDelBtn.dataset.purDel), 1); renderPurchaseForm(); return; }
+        const qrBtn = e.target.closest('[data-show-upi-qr]');
+        if (qrBtn) { openUpiQrModal(qrBtn.dataset.showUpiQr); return; }
+        const rcpBtn = e.target.closest('[data-view-receipt]');
+        if (rcpBtn) {
+          const rec = state.history.find(h => h.id === rcpBtn.dataset.viewReceipt);
+          if (rec) openReceiptModal(rec);
+          return;
+        }
+        const delHistBtn = e.target.closest('[data-del-hist]');
+        if (delHistBtn) {
+          state.history = state.history.filter(h => h.id !== delHistBtn.dataset.delHist);
+          saveState();
+          renderAll();
+          showToast('History entry deleted', 'info');
+          return;
+        }
+        const toggleUserBtn = e.target.closest('[data-toggle-user]');
+        if (toggleUserBtn) {
+          const u = state.users.find(x => x.id === toggleUserBtn.dataset.toggleUser);
+          if (u) {
+            u.active = !u.active;
+            saveState();
+            renderUsers();
+            showToast(`${u.name} ${u.active ? 'enabled' : 'disabled'}`, 'info');
+          }
+          return;
+        }
+      });
+
+      document.getElementById('send-otp-btn').onclick = () => startOtpFlow(document.getElementById('login-mobile').value);
+      document.getElementById('resend-otp-btn').onclick = () => pendingLoginUser && startOtpFlow(pendingLoginUser.mobile);
+      document.getElementById('verify-otp-btn').onclick = verifyOtp;
+      document.getElementById('change-user-btn').onclick = () => {
+        document.getElementById('login-step-2').classList.add('hidden');
+        document.getElementById('login-step-1').classList.remove('hidden');
+        document.getElementById('otp-banner').classList.add('hidden');
+      };
+      document.getElementById('otp-autofill-btn').onclick = () => {
+        if (generatedOtp) {
+          document.getElementById('login-otp-input').value = generatedOtp;
+          verifyOtp();
+        }
+      };
+      document.getElementById('switch-user-btn').onclick = () => {
+        state.activeUserId = null;
+        saveState();
+        document.getElementById('login-step-2').classList.add('hidden');
+        document.getElementById('login-step-1').classList.remove('hidden');
+        enterApp();
+      };
+
+      document.getElementById('qa-open-sale-modal').onclick = () => switchTab('sale');
+      document.getElementById('qa-open-purchase-modal').onclick = () => switchTab('purchase');
+      document.getElementById('qa-open-upi-rx-modal').onclick = () => openUpiTxModal('upi_rx');
+      document.getElementById('qa-open-upi-pay-modal').onclick = () => openUpiTxModal('upi_pay');
+      document.getElementById('qa-open-cash-modal').onclick = () => openCashInOutModal('cash_out');
+      document.getElementById('qa-open-product-modal').onclick = openAddProductModal;
+
+      document.getElementById('sale-search').oninput = renderSaleCatalog;
+      document.getElementById('sale-discount').oninput = renderSaleCart;
+      document.getElementById('sale-clear-cart-btn').onclick = () => { cart = []; renderSaleCart(); };
+      document.getElementById('sale-complete-btn').onclick = completeSale;
+      document.getElementById('sale-add-new-product-btn').onclick = openAddProductModal;
+      document.getElementById('sale-show-qr-btn').onclick = () => {
+        const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
+        const discount = Math.max(0, Number(document.getElementById('sale-discount').value) || 0);
+        const grand = Math.max(0, subtotal - discount);
+        const amt = salePayMode === 'split' ? (Number(document.getElementById('sale-split-upi').value) || 0) : grand;
+        openUpiQrModal(document.getElementById('sale-upi-select').value, amt);
+      };
+
+      document.getElementById('pur-pay-mode').onchange = renderPurchaseForm;
+      document.getElementById('pur-item-select').onchange = (e) => {
+        const p = state.products.find(x => x.id === e.target.value);
+        if (p) document.getElementById('pur-item-cost').value = p.cost;
+      };
+      document.getElementById('pur-add-line-btn').onclick = () => {
+        const id = document.getElementById('pur-item-select').value;
+        const p = state.products.find(x => x.id === id);
+        const qty = Number(document.getElementById('pur-item-qty').value) || 0;
+        const cost = Number(document.getElementById('pur-item-cost').value) || 0;
+        if (!p || qty <= 0) return showToast('Enter valid quantity', 'warning');
+        purchaseLines.push({ id: p.id, name: p.name, qty, cost });
+        renderPurchaseForm();
+      };
+      document.getElementById('pur-save-btn').onclick = savePurchase;
+
+      document.getElementById('denom-grid').addEventListener('input', (e) => {
+        const d = e.target.dataset.denom;
+        if (d) {
+          state.register.denoms[d] = Math.max(0, Number(e.target.value) || 0);
+          saveState();
+          renderRegister();
+        }
+      });
+      document.getElementById('reg-clear-denom-btn').onclick = () => {
+        DENOMS.forEach(d => state.register.denoms[d] = 0);
+        saveState();
+        renderRegister();
+      };
+      document.getElementById('reg-cash-in-btn').onclick = () => openCashInOutModal('cash_in');
+      document.getElementById('reg-cash-out-btn').onclick = () => openCashInOutModal('cash_out');
+      document.getElementById('reg-close-shift-btn').onclick = () => {
+        const counted = DENOMS.reduce((s, d) => s + d * (Number(state.register.denoms[d]) || 0), 0);
+        const m = computeMetrics();
+        addHistory({
+          type: 'shift_close',
+          title: 'Register Shift Closed',
+          party: `Expected ${formatINR(m.expectedCash)} vs Counted ${formatINR(counted)}`,
+          amount: counted,
+          notes: `Diff: ${formatINR(counted - m.expectedCash)}`
+        });
+        state.register.isOpen = false;
+        saveState();
+        renderAll();
+        showToast('Shift closed & tally saved to History', 'success');
+      };
+      document.getElementById('reg-open-shift-btn').onclick = () => {
+        openModal('Open New Cash Register Shift', `
+          <div class="space-y-3">
+            <div>
+              <label class="label">Opening Cash Float (₹)</label>
+              <input id="m-open-float" type="number" min="0" value="2000" class="input" />
+            </div>
+            <button type="button" id="m-open-shift-confirm" class="btn btn-emerald btn-lg w-full">Start Shift</button>
+          </div>
+        `);
+        document.getElementById('m-open-shift-confirm').onclick = () => {
+          state.register.isOpen = true;
+          state.register.openingFloat = Number(document.getElementById('m-open-float').value) || 0;
+          state.register.openedAt = new Date().toISOString();
+          DENOMS.forEach(d => state.register.denoms[d] = 0);
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('New register shift opened', 'success');
+        };
+      };
+      document.getElementById('reg-share-wa').onclick = () => shareWhatsApp(buildRegisterTallyText(), false);
+      document.getElementById('reg-share-wab').onclick = () => shareWhatsApp(buildRegisterTallyText(), true);
+      document.getElementById('reg-copy-tally').onclick = () => copyText(buildRegisterTallyText());
+
+      document.getElementById('upi-log-rx-btn').onclick = () => openUpiTxModal('upi_rx');
+      document.getElementById('upi-log-pay-btn').onclick = () => openUpiTxModal('upi_pay');
+      document.getElementById('upi-filter-account').onchange = renderUpiSection;
+      document.getElementById('upi-filter-dir').onchange = renderUpiSection;
+      document.getElementById('upi-add-account-btn').onclick = () => {
+        openModal('Add New UPI Account', `
+          <div class="space-y-3">
+            <div>
+              <label class="label">Account Label</label>
+              <input id="m-new-upi-label" type="text" placeholder="e.g. Delivery Boy UPI" class="input" />
+            </div>
+            <div>
+              <label class="label">UPI ID (VPA)</label>
+              <input id="m-new-upi-vpa" type="text" placeholder="name@okaxis" class="input font-mono" />
+            </div>
+            <div>
+              <label class="label">App / Bank Name</label>
+              <input id="m-new-upi-bank" type="text" placeholder="PhonePe / GPay / HDFC" class="input" />
+            </div>
+            <button type="button" id="m-new-upi-save" class="btn btn-primary btn-lg w-full">Save UPI Account</button>
+          </div>
+        `);
+        document.getElementById('m-new-upi-save').onclick = () => {
+          const label = document.getElementById('m-new-upi-label').value.trim();
+          const vpa = document.getElementById('m-new-upi-vpa').value.trim();
+          const bank = document.getElementById('m-new-upi-bank').value.trim() || 'UPI';
+          if (!label || !vpa.includes('@')) return showToast('Enter valid label and UPI ID (with @)', 'error');
+          state.upiAccounts.push({ id: 'upi_' + Date.now(), label, vpa, bank, active: true });
+          saveState();
+          closeModal();
+          renderAll();
+          showToast(`${label} added`, 'success');
+        };
+      };
+
+      document.getElementById('hist-search').oninput = renderHistory;
+      document.getElementById('hist-type-filter').onchange = renderHistory;
+      document.getElementById('hist-user-filter').onchange = renderHistory;
+      document.getElementById('hist-export-csv').onclick = () => {
+        const headers = ['Timestamp', 'Type', 'Title', 'Party', 'Amount', 'User', 'Notes'];
+        const rows = state.history.map(h => [
+          h.timestamp, h.type, h.title, h.party || '', h.amount || 0, h.userName, h.notes || ''
+        ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+        const csv = [headers.join(','), ...rows].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `vijaya_pos_history_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        showToast('CSV exported', 'success');
+      };
+      document.getElementById('hist-backup-json').onclick = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `vijaya_pos_backup_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        showToast('JSON backup downloaded', 'success');
+      };
+
+      document.getElementById('users-add-btn').onclick = () => {
+        openModal('Add New Staff / Admin User', `
+          <div class="space-y-3">
+            <div>
+              <label class="label">Full Name</label>
+              <input id="m-u-name" type="text" placeholder="e.g. Mahesh (Counter 2)" class="input" />
+            </div>
+            <div>
+              <label class="label">10-Digit Mobile (for OTP Login)</label>
+              <input id="m-u-mobile" type="tel" maxlength="10" placeholder="9876543210" class="input" />
+            </div>
+            <div>
+              <label class="label">Role</label>
+              <select id="m-u-role" class="select">
+                <option value="cashier">Cashier (POS, Register, UPI)</option>
+                <option value="admin">Admin (Full Control + Users)</option>
+              </select>
+            </div>
+            <button type="button" id="m-u-save" class="btn btn-primary btn-lg w-full">Create User</button>
+          </div>
+        `);
+        document.getElementById('m-u-save').onclick = () => {
+          const name = document.getElementById('m-u-name').value.trim();
+          const mobile = document.getElementById('m-u-mobile').value.replace(/\D/g, '').slice(-10);
+          const role = document.getElementById('m-u-role').value;
+          if (!name || mobile.length !== 10) return showToast('Enter name and 10-digit mobile number', 'error');
+          state.users.push({ id: 'u_' + Date.now(), name, mobile, role, active: true });
+          saveState();
+          closeModal();
+          renderUsers();
+          showToast(`${name} added`, 'success');
+        };
+      };
+
+      document.getElementById('modal-close-btn').onclick = closeModal;
+      document.getElementById('modal-overlay').onclick = (e) => {
+        if (e.target.id === 'modal-overlay') closeModal();
+      };
+      window.addEventListener('resize', updateChart);
+
+      renderLoginUsers();
+      if (getActiveUser()) {
+        enterApp();
+      }
+    })();
+  </script>
+</body>
+</html>
